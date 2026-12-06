@@ -1,0 +1,16 @@
+agency_id,agency_name,district,region,opening_date
+1,Lisboa Centro,Lisboa,Sul,2010-01-15
+2,Porto Centro,Porto,Norte,2012-03-10
+3,Braga Norte,Braga,Norte,2015-06-20
+4,Coimbra Centro,Coimbra,Centro,2014-04-12
+5,Faro Sul,Faro,Sul,2018-09-01
+6,Aveiro Comercial,Aveiro,Centro,2016-02-18
+7,Leiria Centro,Leiria,Centro,2013-07-25
+8,Setúbal Sul,Setúbal,Sul,2011-11-10
+9,Viseu Interior,Viseu,Centro,2017-01-30
+10,Guarda Serra,Guarda,Centro,2019-04-14
+11,Évora Alentejo,Évora,Sul,2015-09-03
+12,Castelo Branco Centro,Castelo Branco,Centro,2016-12-21
+13,Viana Atlântico,Viana do Castelo,Norte,2014-06-10
+14,Vila Real Douro,Vila Real,Norte,2018-08-01
+15,Bragança Nordeste,Bragança,Norte,2020-02-20
