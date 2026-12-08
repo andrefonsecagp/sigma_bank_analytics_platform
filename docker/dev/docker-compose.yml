@@ -1,0 +1,23 @@
+# Base de dados PostgreSQL só para desenvolvimento e testes do star schema (Elemento 4).
+# O docker-compose.yml final do projeto é da responsabilidade do Elemento 5.
+#
+# Arrancar:  docker compose -f docker/dev/docker-compose.yml up -d
+# Parar:     docker compose -f docker/dev/docker-compose.yml down
+
+services:
+  dw-dev:
+    image: postgres:16
+    container_name: sigma_dw_dev
+    environment:
+      POSTGRES_DB: sigma_dw
+      POSTGRES_USER: sigma
+      POSTGRES_PASSWORD: sigma
+    ports:
+      - "5433:5432"
+    volumes:
+      - dw_dev_data:/var/lib/postgresql/data
+      - ../../data/source:/data/source:ro
+      - ../../sql:/sql:ro
+
+volumes:
+  dw_dev_data:
