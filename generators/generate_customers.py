@@ -50,8 +50,9 @@ for i in range(5000): #Ciclo para gerar clientes. Vai executar o código dentro 
 
         "risk_segment": random.choices( #Escolhe aleatoriamente o segmento de risco para atribuir ao cliente com base em %usualmente verificadas em bancos reais.
             risk_segments,
-            weights = [60,30,10]
-        ),
+            weights=[60,30,10],
+            k=1
+        )[0],
 
         "registration_date": fake.date_between( #Gera uma data de registo no banco, com intervalo nos últimos 5 anos.
             start_date="-5y",

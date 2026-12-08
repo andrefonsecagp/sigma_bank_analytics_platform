@@ -14,25 +14,30 @@ payment_counter = 1 #Vai permitir criar os IDs únicos.
 
 for _, loan in loans.iterrows(): #iterrows() percorre todas as linhas da tabela. Cada vez que passa no ciclo loan representa um empréstimo diferente.
 
-    number_payments = 10 #Define nº pagamentos do empréstimo.
+    number_payments = loan["loan_term_months"] #Define nº pagamentos do empréstimo.
     loan_date = pd.to_datetime( #Vai buscar a data da contratação do empréstimo.
     loan["loan_date"]
     )
-    payment_date = fake.date_between( #Cria data de pagamento depois da data da contratação do empréstimo.
-                start_date=loan_date.date(),
-                end_date="today"
-            ),
-    capital_paid = round(
-    random.uniform(200, 2000),
-    2
-    )
+   
+    monthly_capital = round(
+        loan["loan_amount"]
+        /
+        loan["loan_term_months"],
+        2
+        )
+    
+    capital_paid = monthly_capital
 
     interest_paid = round(
     capital_paid *
-    random.uniform(0.02, 0.15),
+    0.05,
     2
     )
-    for _ in range(number_payments): #Repete o processo tantas vezes quanto o número de prestações.
+
+    
+    for month in range(number_payments): #Repete o processo tantas vezes quanto o número de prestações.
+
+        payment_date = loan_date + pd.DateOffset(months=month + 1)
 
         payment = { #Cria um dicionário. Cada dicionário representa uma prestação.
 
