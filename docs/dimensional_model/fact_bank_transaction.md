@@ -8,7 +8,13 @@ Modelação dimensional segundo os 4 passos de Kimball.
 
 **Origem:** Processo de Gestão de Depósitos, sistema Core Banking System, tabela `transactions` (ligada a `accounts`, `customers` e `agencies`).
 
-**Porquê este processo:** Cada movimento tem um valor que, somado, dá o volume movimentado, e está associado a uma conta, que pertence a um cliente com um segmento de risco. Isto permite responder à questão: *que segmentos de risco apresentam maior volume de depósitos e transferências?*
+**Porquê este processo:** Cada movimento tem um valor que, somado, dá o volume movimentado, uma data e uma conta, que pertence a um cliente (com idade, distrito e segmento de risco). As três questões de negócio são sobre este mesmo acontecimento, por isso um único star schema responde a todas:
+
+| Questão | Agrupa por |
+|---|---|
+| **P1** Quais os perfis de clientes (idade e distrito) que mais utilizam as suas contas? | Dim_Customer (idade, distrito) |
+| **P2** Que segmentos de risco apresentam maior volume de depósitos e transferências? | Dim_Customer (segmento de risco), Dim_Transaction_Type |
+| **P3** Como evolui o volume de depósitos e transferências ao longo do tempo? | Dim_Time, Dim_Transaction_Type |
 
 ```
 transactions  →  accounts  →  customers (risk_segment)
@@ -45,13 +51,15 @@ As dimensões descrevem o contexto de cada movimento e permitem filtrar e agrupa
 
 | Dimensão | Responsável | Chave substituta | Chave de negócio | Principais atributos | Permite analisar o volume… |
 |---|---|---|---|---|---|
-| Dim_Customer | Elemento 3 (partilhada) | `customer_sk` | `customer_id` | nome, data de nascimento, distrito, segmento de risco | por segmento de risco, distrito, idade |
-| Dim_Time | Elemento 3 (partilhada) | `date_sk` | data | dia, mês, trimestre, ano | por dia, mês, ano |
+| Dim_Customer | Elemento 3 (partilhada) | `customer_sk` | `customer_id` | nome, data de nascimento, distrito, segmento de risco | por segmento de risco (P2), distrito e idade (P1) |
+| Dim_Time | Elemento 3 (partilhada) | `date_sk` | data | dia, mês, trimestre, ano | por dia, mês, ano (P3) |
 | Dim_Agency | Elemento 3 (partilhada) | `agency_sk` | `agency_id` | nome, distrito, região | por agência, distrito, região |
-| Dim_Transaction_Type | Elemento 4 | `transaction_type_sk` | `transaction_type` | tipo de movimento | por tipo (Depósito, Levantamento, Transferência) |
+| Dim_Transaction_Type | Elemento 4 | `transaction_type_sk` | `transaction_type` | tipo de movimento | por tipo (Depósito, Levantamento, Transferência): filtra depósitos e transferências (P2, P3) |
 | Dim_Account | Elemento 4 | `account_sk` | `account_id` | tipo de conta, data de abertura | por tipo de conta (Corrente, Poupança) |
 
 > Os nomes das chaves das dimensões partilhadas são provisórios e têm de ser confirmados com o Elemento 3.
+
+**Idade (P1):** não é guardada na Dim_Customer, porque muda todos os dias. Calcula-se na consulta a partir da data de nascimento e da data do movimento (idade do cliente quando fez o movimento), e agrupa-se em faixas: menos de 30, 30 a 49, 50 ou mais.
 
 **Hierarquias:**
 - Dim_Time: dia → mês → trimestre → ano
@@ -86,6 +94,11 @@ transactions.account_id → accounts.agency_id   → Dim_Agency
 | Número de movimentos | `COUNT(*)` (cada linha é um movimento) | Aditiva | linhas da tabela |
 | Valor médio por movimento | `SUM(amount) / COUNT(*)` | **Não aditiva**: nunca se somam ou fazem médias de médias | `amount`, número de movimentos |
 | Peso de um segmento no volume total (%) | `SUM(amount)` do segmento / `SUM(amount)` total | **Não aditiva** | `amount` |
+| Clientes ativos | `COUNT(DISTINCT customer_id)` | **Não aditiva**: um cliente com movimentos em vários meses ou tipos contaria várias vezes se se somasse | — |
+| Movimentos por cliente (P1) | `COUNT(*) / COUNT(DISTINCT customer_id)` | **Não aditiva** | número de movimentos, clientes ativos |
+| Volume por cliente (P1, P2) | `SUM(amount) / COUNT(DISTINCT customer_id)` | **Não aditiva** | `amount`, clientes ativos |
+
+Os clientes contam-se pela chave de negócio (`customer_id`) e não pela `customer_sk`: com SCD Tipo 2, o mesmo cliente pode ter várias versões e seria contado mais do que uma vez.
 
 **Exemplo com os 5 primeiros movimentos da origem:**
 
@@ -99,3 +112,15 @@ O volume total é a soma dos volumes dos segmentos (medida aditiva). O valor mé
 
 ### Medidas semi-aditivas
 Esta tabela não tem medidas semi-aditivas. O **saldo** de uma conta seria semi-aditivo (pode somar-se entre contas, mas não ao longo do tempo) e pertenceria a outro tipo de tabela de factos (snapshot periódico por conta e dia), fora do âmbito deste star schema.
+
+## 5. Limitações dos dados atuais
+
+Nos dados gerados (ramo `feature/data-generation`), o gerador de movimentos só cria padrões por segmento de risco:
+
+| Questão | O que os dados mostram | O que falta no gerador |
+|---|---|---|
+| P1 | Cerca de 20 movimentos por cliente e 4 000 € por movimento em todas as faixas etárias: sem padrão | Padrão por idade |
+| P2 | Volume por cliente: Baixo 120 853 €, Médio 58 416 €, Alto 16 755 € | — |
+| P3 | Depósitos e transferências sobem de 0,7 M€ (2022) para 257,9 M€ (2026), apenas porque as datas são sorteadas entre a abertura da conta e hoje | Datas num período fixo, com um padrão no tempo documentado |
+
+Os distritos dos clientes têm ainda valores colados (por exemplo "BejaPorto"), que afetam a análise por distrito da P1.
