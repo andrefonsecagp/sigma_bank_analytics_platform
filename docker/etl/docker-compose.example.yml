@@ -1,0 +1,57 @@
+# PROPOSTA para o Elemento 5 (docker-compose final do projeto).
+# Mostra os serviços de que o pipeline precisa. Não testado com Docker.
+#
+# A partir da raiz do repositório:
+#   docker compose -f docker/etl/docker-compose.example.yml up -d source-db dw-db
+#   docker compose -f docker/etl/docker-compose.example.yml run --rm etl python -m src.ingestion.source_db init
+#   docker compose -f docker/etl/docker-compose.example.yml run --rm etl python -m src.pipeline --as-of 2026-12-08
+
+services:
+  source-db:            # sistema operacional de origem (Core Banking System)
+    image: postgres:16
+    environment:
+      POSTGRES_DB: sigma_source
+      POSTGRES_USER: sigma
+      POSTGRES_PASSWORD: sigma
+    volumes:
+      - source_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sigma -d sigma_source"]
+      interval: 5s
+      retries: 10
+
+  dw-db:                # data warehouse (schemas stg, gold, etl)
+    image: postgres:16
+    environment:
+      POSTGRES_DB: sigma_dw
+      POSTGRES_USER: sigma
+      POSTGRES_PASSWORD: sigma
+    ports:
+      - "5433:5432"     # para consultas a partir do computador (DBeaver, psql)
+    volumes:
+      - dw_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sigma -d sigma_dw"]
+      interval: 5s
+      retries: 10
+
+  etl:                  # pipeline (corre e termina)
+    build:
+      context: ../..
+      dockerfile: docker/etl/Dockerfile
+    environment:
+      SOURCE_DB_URL: postgresql+psycopg2://etl_reader:etl_reader@source-db:5432/sigma_source
+      SOURCE_ADMIN_URL: postgresql+psycopg2://sigma:sigma@source-db:5432/sigma_source
+      DW_DB_URL: postgresql+psycopg2://sigma:sigma@dw-db:5432/sigma_dw
+      SOURCE_CSV_DIR: /app/data/source
+      SNAPSHOT_DIR: /app/data/snapshots
+    volumes:
+      - ../../data:/app/data:ro
+    depends_on:
+      source-db: { condition: service_healthy }
+      dw-db:     { condition: service_healthy }
+    profiles: ["etl"]
+
+volumes:
+  source_data:
+  dw_data:

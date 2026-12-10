@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  db:
+    build: .
+    restart: always
+    ports:
+      - "3307:3306"
+#    command: --server-id=22 --log-bin=mysql-bin --binlog-format=ROW --binlog-row-image=FULL
+    volumes:
+      - db_data:/var/lib/mysql
+
+volumes:
+  db_data:
+    name: dockercm_data
