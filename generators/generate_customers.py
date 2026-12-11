@@ -6,10 +6,10 @@ fake = Faker("pt_PT") #Configura o gerador Faker para Portugal, de modo a que os
 
 districts = [
     "Lisboa",
-    "Beja"
+    "Beja",
     "Porto",
     "Braga",
-    "Bragança"
+    "Bragança",
     "Coimbra",
     "Aveiro",
     "Faro",
