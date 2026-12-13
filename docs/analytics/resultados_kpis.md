@@ -1,22 +1,22 @@
 # Resultados dos KPIs
 
-Gerado por `src/analytics/kpis.py` em 2026-12-10 21:03, a partir do data warehouse (views do schema `analytics`). **Os números mudam se os dados de origem mudarem: volte a correr o script depois de cada carga.** A definição de cada KPI está em [`kpis.md`](kpis.md).
+Gerado por `src/analytics/kpis.py` em 2026-12-13 18:29, a partir do data warehouse (views do schema `analytics`). **Os números mudam se os dados de origem mudarem: volte a correr o script depois de cada carga.** A definição de cada KPI está em [`kpis.md`](kpis.md).
 
-Período dos dados: 2022-01-03 a 2026-12-10.
+Período dos dados: 2022-02-25 a 2026-12-12.
 
 ## Resumo
 
 | KPI | Valor |
 |---|---:|
-| Volume movimentado (todos os tipos) | 401 986 892 € |
-| Volume de depósitos e transferências | 338 272 073 € |
-| Número de movimentos | 99 946 |
-| Clientes ativos | 4 364 |
-| Clientes na carteira (versão atual) | 5 000 |
-| Taxa de clientes ativos | 87,3% |
-| Valor médio por movimento | 4 022,04 € |
-| Movimentos por cliente ativo | 22,9 |
-| Volume por cliente ativo | 92 114 € |
+| Volume movimentado (todos os tipos) | 403 144 553 € |
+| Volume de depósitos e transferências | 338 680 712 € |
+| Número de movimentos | 100 000 |
+| Clientes ativos | 4 296 |
+| Clientes na carteira (versão atual) | 4 992 |
+| Taxa de clientes ativos | 86,1% |
+| Valor médio por movimento | 4 031,45 € |
+| Movimentos por cliente ativo | 23,3 |
+| Volume por cliente ativo | 93 842 € |
 
 ## P1 · Faixa etária
 
@@ -24,24 +24,24 @@ Período dos dados: 2022-01-03 a 2026-12-10.
 
 | Faixa etária | Movimentos | Clientes ativos | Mov. por cliente | Volume por cliente | Peso no volume |
 |---|---:|---:|---:|---:|---:|
-| Menos de 30 | 15 120 | 710 | 21,3 | 84 919 € | 15,0% |
-| 30 a 49 | 23 088 | 1 095 | 21,1 | 84 703 € | 23,1% |
-| 50 ou mais | 61 738 | 2 722 | 22,7 | 91 456 € | 61,9% |
+| Menos de 30 | 14 947 | 690 | 21,7 | 87 382 € | 15,0% |
+| 30 a 49 | 23 842 | 1 117 | 21,3 | 84 899 € | 23,5% |
+| 50 ou mais | 61 211 | 2 653 | 23,1 | 93 486 € | 61,5% |
 
 ## P1 · Distrito (10 com mais movimentos por cliente)
 
 | Distrito | Movimentos | Clientes ativos | Mov. por cliente | Volume por cliente |
 |---|---:|---:|---:|---:|
-| Leiria | 6 520 | 262 | 24,9 | 100 280 € |
-| Viana do Castelo | 6 241 | 258 | 24,2 | 100 460 € |
-| Vila Real | 6 317 | 265 | 23,8 | 96 353 € |
-| Lisboa | 6 528 | 278 | 23,5 | 96 080 € |
-| Faro | 6 155 | 264 | 23,3 | 94 074 € |
-| Castelo Branco | 6 004 | 260 | 23,1 | 94 456 € |
-| Santarém | 6 126 | 268 | 22,9 | 92 752 € |
-| BragançaCoimbra | 6 045 | 264 | 22,9 | 92 109 € |
-| Braga | 7 259 | 317 | 22,9 | 91 469 € |
-| Viseu | 5 734 | 253 | 22,7 | 87 138 € |
+| Porto | 5 418 | 216 | 25,1 | 102 706 € |
+| Lisboa | 5 624 | 227 | 24,8 | 97 192 € |
+| Beja | 5 979 | 245 | 24,4 | 100 686 € |
+| Setúbal | 6 522 | 268 | 24,3 | 101 671 € |
+| Viseu | 6 446 | 268 | 24,1 | 101 968 € |
+| Braga | 5 624 | 237 | 23,7 | 95 139 € |
+| Castelo Branco | 5 872 | 249 | 23,6 | 93 943 € |
+| Santarém | 5 765 | 246 | 23,4 | 93 605 € |
+| Bragança | 5 888 | 252 | 23,4 | 94 507 € |
+| Vila Real | 5 925 | 255 | 23,2 | 92 903 € |
 
 ## P2 · Segmento de risco (depósitos e transferências)
 
@@ -49,9 +49,9 @@ Período dos dados: 2022-01-03 a 2026-12-10.
 
 | Segmento | Volume | Clientes ativos | Volume por cliente | Valor médio | Peso no volume | Peso das transferências |
 |---|---:|---:|---:|---:|---:|---:|
-| Baixo | 272 693 582 € | 2 647 | 103 020 € | 5 254 € | 80,6% | 29,0% |
-| Médio | 59 768 143 € | 1 282 | 46 621 € | 2 550 € | 17,7% | 49,8% |
-| Alto | 5 810 348 € | 438 | 13 266 € | 750 € | 1,7% | 75,2% |
+| Baixo | 272 572 998 € | 2 630 | 103 640 € | 5 247 € | 80,5% | 29,4% |
+| Médio | 60 555 424 € | 1 256 | 48 213 € | 2 551 € | 17,9% | 50,2% |
+| Alto | 5 552 290 € | 410 | 13 542 € | 755 € | 1,6% | 75,7% |
 
 ## P3 · Evolução anual (depósitos e transferências)
 
@@ -59,11 +59,11 @@ Período dos dados: 2022-01-03 a 2026-12-10.
 
 | Ano | Volume | Movimentos | Clientes ativos | Variação anual |
 |---|---:|---:|---:|---:|
-| 2022.0 | 666 513 € | 159 | 105 | — |
-| 2023.0 | 4 983 614 € | 1 272 | 531 | 647,7% |
-| 2024.0 | 17 947 926 € | 4 526 | 1 321 | 260,1% |
-| 2025.0 | 56 839 866 € | 14 064 | 2 590 | 216,7% |
-| 2026.0 | 257 834 154 € | 63 071 | 4 333 | 353,6% |
+| 2022.0 | 528 790 € | 140 | 92 | — |
+| 2023.0 | 4 962 743 € | 1 202 | 510 | 838,5% |
+| 2024.0 | 19 223 648 € | 4 660 | 1 313 | 287,4% |
+| 2025.0 | 54 316 185 € | 13 351 | 2 477 | 182,5% |
+| 2026.0 | 259 649 346 € | 63 697 | 4 267 | 378,0% |
 
 ## SCD Tipo 2 · Como era vs como é agora
 
@@ -71,6 +71,6 @@ Período dos dados: 2022-01-03 a 2026-12-10.
 
 | Segmento | Como era | Como é agora | Diferença |
 |---|---:|---:|---:|
-| Baixo | 272 693 582 € | 272 500 990 € | -192 592 € |
-| Médio | 59 768 143 € | 59 768 143 € | 0 € |
-| Alto | 5 810 348 € | 6 002 940 € | 192 592 € |
+| Baixo | 272 572 998 € | 271 553 054 € | -1 019 944 € |
+| Médio | 60 555 424 € | 60 436 463 € | -118 960 € |
+| Alto | 5 552 290 € | 6 691 195 € | 1 138 905 € |
