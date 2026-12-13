@@ -1,13 +1,22 @@
-# PROPOSTA para o Elemento 5 (docker-compose final do projeto).
-# Mostra os serviços de que o pipeline precisa. Não testado com Docker.
+# Docker Compose final - Sigma Bank Analytics Platform
+# Serviços: PostgreSQL Source, PostgreSQL Data Warehouse e ETL.
 #
-# A partir da raiz do repositório:
-#   docker compose -f docker/etl/docker-compose.example.yml up -d source-db dw-db
-#   docker compose -f docker/etl/docker-compose.example.yml run --rm etl python -m src.ingestion.source_db init
-#   docker compose -f docker/etl/docker-compose.example.yml run --rm etl python -m src.pipeline --as-of 2026-12-08
+# Executar os comandos a partir da raiz do repositório.
+#
+# 1. Iniciar as bases de dados:
+# docker compose up -d source-db dw-db
+#
+# 2. Inicializar a base de dados de origem:
+# docker compose --profile etl run --rm etl python -m src.ingestion.source_db init
+#
+# 3. Executar o pipeline:
+# docker compose --profile etl run --rm etl python -m src.pipeline --as-of 2026-12-13
+#
+# Configuração testada: construção da imagem, inicialização das bases de dados,
+# carga da origem, execução do pipeline e teste de idempotência.
 
 services:
-  source-db:            # sistema operacional de origem (Core Banking System)
+  source-db: # Sistema operacional de origem (Core Banking System)
     image: postgres:16
     environment:
       POSTGRES_DB: sigma_source
@@ -20,14 +29,14 @@ services:
       interval: 5s
       retries: 10
 
-  dw-db:                # data warehouse (schemas stg, gold, etl)
+  dw-db: # Data Warehouse (schemas stg, gold, etl)
     image: postgres:16
     environment:
       POSTGRES_DB: sigma_dw
       POSTGRES_USER: sigma
       POSTGRES_PASSWORD: sigma
     ports:
-      - "5433:5432"     # para consultas a partir do computador (DBeaver, psql)
+      - "5433:5432"
     volumes:
       - dw_data:/var/lib/postgresql/data
     healthcheck:
@@ -35,9 +44,9 @@ services:
       interval: 5s
       retries: 10
 
-  etl:                  # pipeline (corre e termina)
+  etl: # Pipeline ETL (executa e termina)
     build:
-      context: ../..
+      context: .
       dockerfile: docker/etl/Dockerfile
     environment:
       SOURCE_DB_URL: postgresql+psycopg2://etl_reader:etl_reader@source-db:5432/sigma_source
@@ -46,12 +55,19 @@ services:
       SOURCE_CSV_DIR: /app/data/source
       SNAPSHOT_DIR: /app/data/snapshots
     volumes:
-      - ../../data:/app/data:ro
+      - ./data:/app/data:ro
     depends_on:
-      source-db: { condition: service_healthy }
-      dw-db:     { condition: service_healthy }
-    profiles: ["etl"]
+      source-db:
+        condition: service_healthy
+      dw-db:
+        condition: service_healthy
+    profiles:
+      - etl
 
 volumes:
   source_data:
+    external: true
+    name: etl_source_data
   dw_data:
+    external: true
+    name: etl_dw_data
