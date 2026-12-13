@@ -7,8 +7,11 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env")
+
 SQL_DIR = ROOT / "sql"
 
 # Base de dados de ORIGEM (Core Banking System simulado).
