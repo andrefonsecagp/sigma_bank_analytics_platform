@@ -159,14 +159,27 @@ mes AS (
     WHERE tipo_movimento IN ('Depósito', 'Transferência')
     GROUP BY ano, mes, ano_mes, tipo_movimento
 )
+
 SELECT m.ano, m.mes, m.ano_mes, m.tipo_movimento, m.volume, m.movimentos,
-       round(100 * (m.volume - lag(m.volume) OVER w) / NULLIF(lag(m.volume) OVER w, 0), 1)
-                                                                         AS variacao_mensal_pct,
-       -- o último mês pode estar incompleto: não se compara com os outros
-       (make_date(m.ano, m.mes, 1) + INTERVAL '1 month - 1 day')::date <= l.ultimo
-                                                                         AS mes_completo
-FROM mes m CROSS JOIN limite l
+
+       CASE
+           WHEN (make_date(m.ano, m.mes, 1)
+                 + INTERVAL '1 month - 1 day')::date <= l.ultimo
+           THEN round(
+               100 * (m.volume - lag(m.volume) OVER w)
+               / NULLIF(lag(m.volume) OVER w, 0), 1
+           )
+           ELSE NULL
+       END AS variacao_mensal_pct,
+
+       (make_date(m.ano, m.mes, 1)
+        + INTERVAL '1 month - 1 day')::date <= l.ultimo
+           AS mes_completo
+
+FROM mes m
+CROSS JOIN limite l
 WINDOW w AS (PARTITION BY m.tipo_movimento ORDER BY m.ano, m.mes);
+
 
 CREATE OR REPLACE VIEW analytics.kpi_p3_anual AS
 WITH ano AS (
