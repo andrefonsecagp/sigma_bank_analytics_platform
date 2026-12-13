@@ -21,9 +21,20 @@ event_types = [ #Cria lista com as operações digitais possíveis.
     "Transferência Online"
 ]
 
-for i in range(200000): #Cria 200000 eventos digitais.
+for _, customer in customers.iterrows():
 
     customer = customers.sample(1).iloc[0] #Escolhe um cliente aleatório.
+    
+    birth_date = pd.to_datetime(
+    customer["birth_date"]
+    )
+
+    age = (
+        pd.Timestamp.now().year
+        -
+        birth_date.year
+    )
+
     registration_date = pd.to_datetime( #Vai verificar a data de registo do cliente.
         customer["registration_date"]
     )
@@ -32,25 +43,73 @@ for i in range(200000): #Cria 200000 eventos digitais.
         start_date=registration_date,
         end_date="now"
     )
-    event = { #Cria dicionário Python.
 
-        "event_id": f"E{i+1:06}", #Cria identificador único do evento digital. :06 significa utilizar sempre 6 dígitos.
+    if age < 30:
 
-        "customer_id": customer["customer_id"], #Associa o evento digital ao cliente escolhido aleatoriamente. 
+        channel = random.choices(
+            ["Mobile", "Web"],
+            weights=[80,20],
+            k=1
+        )[0]
 
-        "channel": random.choice( #Escolhe aleatoriamente um dos canais digitais possíveis.
-            channels
-        ),
+    elif age < 50:
 
-        "event_type": random.choice( #Escolhe aleatoriamente um dos eventos digitais possíveis.
-            event_types
-        ),
+        channel = random.choices(
+            ["Mobile", "Web"],
+            weights=[60,40],
+            k=1
+        )[0]
 
-        "event_timestamp": event_timestamp
+    else:
 
-    }
+        channel = random.choices(
+            ["Mobile", "Web"],
+            weights=[30,70],
+            k=1
+        )[0]
 
-    events.append(event) #Guarda o evento criado na lista.
+
+    if age < 30:
+
+        num_events = random.randint(
+            50,
+            80
+        )
+
+    elif age < 50:
+
+        num_events = random.randint(
+            30,
+            50
+        )
+
+    else:
+
+        num_events = random.randint(
+            10,
+            25
+        )
+    
+    event_counter = 1
+    for _ in range(num_events):
+        event = { #Cria dicionário Python.
+
+            "event_id": f"E{event_counter:06}", #Cria identificador único do evento digital. :06 significa utilizar sempre 6 dígitos.
+
+            "customer_id": customer["customer_id"], #Associa o evento digital ao cliente escolhido aleatoriamente. 
+
+            "channel": channel,
+
+            "event_type": random.choice( #Escolhe aleatoriamente um dos eventos digitais possíveis.
+                event_types
+            ),
+
+            "event_timestamp": event_timestamp
+
+        }
+        event_counter += 1
+
+        events.append(event) #Guarda o evento criado na lista.
 
 df = pd.DataFrame(events) #Converte a lista de eventos digitais para uma tabela Pandas.
 

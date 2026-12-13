@@ -26,6 +26,10 @@ for i in range(3000): #Cria 3000 créditos.
             start_date=registration_date.date(),
             end_date="today"
         )
+    loan_term_months = random.choice(
+    [12,24,36,48,60]
+    )
+
     loan = {
 
         "loan_id": f"L{i+1:06}", #Cria identificador único do crédito. :06 significa utilizar sempre 6 dígitos.
@@ -46,7 +50,9 @@ for i in range(3000): #Cria 3000 créditos.
             2
         ),
 
-        "loan_date" : loan_date
+        "loan_date" : loan_date,
+
+        "loan_term_months": loan_term_months
     }
 
     loans.append(loan) #Guarda o crédito criado na lista.
