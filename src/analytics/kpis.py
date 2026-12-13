@@ -62,8 +62,19 @@ def load_kpis() -> dict[str, pd.DataFrame]:
     with engine(config.DW_DB_URL).connect() as conn:
         out = {k: pd.read_sql(q, conn) for k, q in queries.items()}
     for k in ("p2", "scd2"):  # ordem fixa dos segmentos
-        out[k] = (out[k].set_index("segmento").reindex(ORDEM_SEGMENTO).dropna(how="all")
-                  .reset_index())
+        out[k]["segmento"] = (
+            out[k]["segmento"]
+            .astype(str)
+            .str.replace(r"[\[\]']", "", regex=True)
+            .str.strip()
+        )
+        out[k] = (
+            out[k]
+            .set_index("segmento")
+            .reindex(ORDEM_SEGMENTO)
+            .dropna(how="all")
+            .reset_index()
+        )
     return out
 
 
@@ -88,7 +99,7 @@ def meur(v) -> str:
 # ---------------------------------------------------------------------
 def _estilo() -> None:
     plt.rcParams.update({
-        "font.family": ["Inter", "DejaVu Sans"],
+        "font.family": "DejaVu Sans",
         "font.weight": "normal",
         "font.size": 10,
         "axes.edgecolor": EIXO, "axes.linewidth": 0.8,
