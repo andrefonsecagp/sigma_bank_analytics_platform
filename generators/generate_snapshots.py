@@ -1,62 +1,52 @@
+
 import pandas as pd
 
-customers = pd.read_csv(
-    "data/source/customers.csv"
-)
+customers = pd.read_csv("data/source/customers.csv")
+accounts = pd.read_csv("data/source/accounts.csv")
 
 customers.to_csv(
     "data/snapshots/customers_snapshot_1.csv",
     index=False
 )
 
-#Cria uma cópia exata dos clientes atuais.
+# Cria uma cópia dos clientes atuais.
+snapshot_2 = customers.copy()
 
-snapshot_2 = customers.copy() #Snapshot 2 teste.
+# UPDATE: altera 20 clientes.
+update_ids = snapshot_2.sample(20).index
 
-#UPDATE
-update_ids = snapshot_2.sample( #Escolhe aleatoriamente 20 clientes para dar update.
-    20
-).index
+snapshot_2.loc[update_ids, "district"] = "Lisboa"
+snapshot_2.loc[update_ids, "risk_segment"] = "Alto"
 
-snapshot_2.loc[ #Atualizar o Distrito.
-    update_ids,
-    "district"
-] = "Lisboa"
+# DELETE: seleciona 10 clientes sem contas associadas.
+customers_with_accounts = accounts["customer_id"].unique()
 
-snapshot_2.loc[ #Atualiza o Risco.
-    update_ids,
-    "risk_segment"
-] = "Alto"
+customers_without_accounts = snapshot_2[
+    ~snapshot_2["customer_id"].isin(customers_with_accounts)
+]
 
-#DELETES
+delete_ids = customers_without_accounts.sample(10).index
 
-delete_ids = snapshot_2.sample(
-    10
-).index
+snapshot_2 = snapshot_2.drop(delete_ids)
 
-snapshot_2 = snapshot_2.drop(
-    delete_ids
-)
-
-#INSERTS
-
+# INSERT: adiciona 2 novos clientes.
 new_customers = pd.DataFrame([
-{
-    "customer_id":"C900001",
-    "name":"Cliente CDC 1",
-    "birth_date":"1990-01-01",
-    "district":"Porto",
-    "risk_segment":"Baixo",
-    "registration_date":"2025-01-01"
-},
-{
-    "customer_id":"C900002",
-    "name":"Cliente CDC 2",
-    "birth_date":"1985-03-10",
-    "district":"Braga",
-    "risk_segment":"Médio",
-    "registration_date":"2025-01-02"
-}
+    {
+        "customer_id": "C900001",
+        "name": "Cliente CDC 1",
+        "birth_date": "1990-01-01",
+        "district": "Porto",
+        "risk_segment": "Baixo",
+        "registration_date": "2025-01-01"
+    },
+    {
+        "customer_id": "C900002",
+        "name": "Cliente CDC 2",
+        "birth_date": "1985-03-10",
+        "district": "Braga",
+        "risk_segment": "Médio",
+        "registration_date": "2025-01-02"
+    }
 ])
 
 snapshot_2 = pd.concat(
@@ -70,3 +60,6 @@ snapshot_2.to_csv(
 )
 
 print("Snapshots gerados!")
+print(f"Clientes atualizados: {len(update_ids)}")
+print(f"Clientes removidos: {len(delete_ids)}")
+print(f"Clientes inseridos: {len(new_customers)}")
