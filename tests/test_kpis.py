@@ -83,6 +83,21 @@ def main() -> int:
           f"clientes ativos não são aditivos: soma por faixa {soma_ativos} ≥ total {ativos} "
           "(um cliente que muda de faixa conta em ambas)")
 
+    print("\n== P3: meses completos e incompletos")
+
+    cur.execute("""
+        SELECT count(*)
+        FROM analytics.kpi_p3_mensal
+        WHERE mes_completo = FALSE
+          AND variacao_mensal_pct IS NOT NULL
+    """)
+    incompletos_com_variacao = cur.fetchone()[0]
+
+    check(
+        incompletos_com_variacao == 0,
+        "meses incompletos não apresentam variação mensal"
+    )
+
     print("\n== SCD Tipo 2: como era vs como é agora")
     era = one(cur, "SELECT sum(volume_como_era) FROM analytics.kpi_scd2_segmento")
     agora = one(cur, "SELECT sum(volume_como_e_agora) FROM analytics.kpi_scd2_segmento")
