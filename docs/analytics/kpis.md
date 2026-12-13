@@ -123,4 +123,5 @@ Os gráficos ficam em `docs/figures/`:
 | `src/analytics/kpis.py` | Cria as views, lê os KPIs, desenha os gráficos e escreve os resultados | views `analytics.*` | `docs/figures/*.png`, `docs/analytics/resultados_kpis.md` | pandas, matplotlib, `src/config.py`, `src/db.py` |
 | `tests/test_kpis.py` | Consistência dos KPIs (aditividade, totais, SCD2) | views `analytics.*`, `gold.*` | relatório OK/FALHA | — |
 
-**Erros e limitações conhecidas:** as views assumem que o pipeline já correu (sem dados, os gráficos ficam vazios e o teste falha na primeira verificação). As faixas etárias são fixas no SQL (30 e 50 anos). O último mês é marcado como incompleto, mas a sua variação mensal continua calculada na view: não deve ser usada.
+**Erros e limitações conhecidas:** as views assumem que o pipeline já correu (sem dados, os gráficos ficam vazios e o teste falha na primeira verificação). As faixas etárias são fixas no SQL (30 e 50 anos). O último mês é marcado como incompleto e a sua variação mensal é apresentada como NULL, evitando comparações com períodos que ainda não terminaram.
+
