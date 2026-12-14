@@ -1,0 +1,29 @@
+# Ambiente Docker auxiliar para desenvolvimento e testes do Data Warehouse.
+# Disponibiliza uma instância PostgreSQL independente para testes isolados
+# do modelo dimensional e dos scripts SQL.
+#
+# Esta configuração é independente da infraestrutura principal do projeto.
+# Não é utilizada pelo pipeline ETL nem pela execução integrada.
+#
+# Infraestrutura principal: docker-compose.yml (raiz do repositório).
+#
+# Arrancar:  docker compose -f docker/dev/docker-compose.yml up -d
+# Parar:     docker compose -f docker/dev/docker-compose.yml down
+
+services:
+  dw-dev:
+    image: postgres:16
+    container_name: sigma_dw_dev
+    environment:
+      POSTGRES_DB: sigma_dw
+      POSTGRES_USER: sigma
+      POSTGRES_PASSWORD: sigma
+    ports:
+      - "5434:5432"
+    volumes:
+      - dw_dev_data:/var/lib/postgresql/data
+      - ../../data/source:/data/source:ro
+      - ../../sql:/sql:ro
+
+volumes:
+  dw_dev_data:

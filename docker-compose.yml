@@ -1,0 +1,95 @@
+# Docker Compose final - Sigma Bank Analytics Platform
+# Serviços: PostgreSQL Source, PostgreSQL Data Warehouse, ETL e Tools.
+#
+# Executar os comandos a partir da raiz do repositório.
+#
+# 1. Iniciar as bases de dados:
+# docker compose up -d source-db dw-db
+#
+# 2. Inicializar a base de dados de origem:
+# docker compose --profile etl run --rm etl python -m src.ingestion.source_db init
+#
+# 3. Executar o pipeline:
+# docker compose --profile etl run --rm etl python -m src.pipeline --as-of 2026-12-13
+#
+# 4. Gerar snapshots CDC:
+# docker compose --profile tools run --rm tools python generators/generate_snapshots.py
+#
+# 5. Gerar KPIs e gráficos:
+# docker compose --profile tools run --rm tools python -m src.analytics.kpis
+
+services:
+  source-db: # Sistema operacional de origem (Core Banking System)
+    image: postgres:16
+    environment:
+      POSTGRES_DB: sigma_source
+      POSTGRES_USER: sigma
+      POSTGRES_PASSWORD: sigma
+    volumes:
+      - source_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sigma -d sigma_source"]
+      interval: 5s
+      retries: 10
+
+  dw-db: # Data Warehouse (schemas stg, gold, etl)
+    image: postgres:16
+    environment:
+      POSTGRES_DB: sigma_dw
+      POSTGRES_USER: sigma
+      POSTGRES_PASSWORD: sigma
+    ports:
+      - "5433:5432"
+    volumes:
+      - dw_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sigma -d sigma_dw"]
+      interval: 5s
+      retries: 10
+
+  etl: # Pipeline ETL (executa e termina)
+    build:
+      context: .
+      dockerfile: docker/etl/Dockerfile
+    environment:
+      SOURCE_DB_URL: postgresql+psycopg2://etl_reader:etl_reader@source-db:5432/sigma_source
+      SOURCE_ADMIN_URL: postgresql+psycopg2://sigma:sigma@source-db:5432/sigma_source
+      DW_DB_URL: postgresql+psycopg2://sigma:sigma@dw-db:5432/sigma_dw
+      SOURCE_CSV_DIR: /app/data/source
+      SNAPSHOT_DIR: /app/data/snapshots
+    volumes:
+      - ./data:/app/data:ro
+    depends_on:
+      source-db:
+        condition: service_healthy
+      dw-db:
+        condition: service_healthy
+    profiles:
+      - etl
+
+  tools: # Ferramentas auxiliares: snapshots CDC e KPIs
+    build:
+      context: .
+      dockerfile: docker/etl/Dockerfile
+    environment:
+      SOURCE_DB_URL: postgresql+psycopg2://etl_reader:etl_reader@source-db:5432/sigma_source
+      SOURCE_ADMIN_URL: postgresql+psycopg2://sigma:sigma@source-db:5432/sigma_source
+      DW_DB_URL: postgresql+psycopg2://sigma:sigma@dw-db:5432/sigma_dw
+      SOURCE_CSV_DIR: /app/data/source
+      SNAPSHOT_DIR: /app/data/snapshots
+    volumes:
+      - ./data/source:/app/data/source:ro
+      - ./data/snapshots:/app/data/snapshots
+      - ./docs:/app/docs
+      - ./generators:/app/generators:ro
+    depends_on:
+      source-db:
+        condition: service_healthy
+      dw-db:
+        condition: service_healthy
+    profiles:
+      - tools
+
+volumes:
+  source_data:
+  dw_data:
