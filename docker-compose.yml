@@ -66,8 +66,4 @@ services:
 
 volumes:
   source_data:
-    external: true
-    name: etl_source_data
   dw_data:
-    external: true
-    name: etl_dw_data
