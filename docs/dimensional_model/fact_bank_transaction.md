@@ -34,7 +34,7 @@ transactions  →  accounts  →  customers (risk_segment)
 
 **Justificação:** é o grão mais fino disponível na origem. A partir dele podem calcular-se todas as agregações (por dia, mês, conta, cliente), mas o contrário não é possível. O grão fino garante também a correta associação à versão do cliente (SCD Tipo 2), porque cada movimento tem uma data exata.
 
-**Consequências:** a tabela tem tantas linhas como movimentos na origem (cerca de 100 000). Saldos não podem ser obtidos diretamente desta tabela.
+**Consequências:** a tabela tem tantas linhas como movimentos na origem (100 000 na execução atual). Saldos não podem ser obtidos diretamente desta tabela.
 
 ### Casos-limite
 
@@ -42,7 +42,8 @@ transactions  →  accounts  →  customers (risk_segment)
 |---|---|
 | Transferência entre duas contas do Sigma Bank | Num sistema real seriam duas linhas, coerente com o grão "um movimento numa conta": uma saída na conta de origem e uma entrada na conta de destino. **Limitação da origem:** cada transferência tem uma única conta e não indica o sentido (entrada ou saída) nem a conta de destino. O sentido das transferências fica **indeterminado**: o volume (soma dos valores) é calculável, mas o fluxo líquido (entradas − saídas) não. |
 | Estorno (anulação de um movimento por engano) | Regista-se um novo movimento com sentido inverso; a linha original mantém-se, e o total líquido dá zero. |
-| Movimento que desaparece da origem | Aplica-se a regra de remoção do merge (a definir pelo grupo). |
+| Movimento que desaparece da origem | O merge da fact table remove o facto correspondente quando o `transaction_id` deixa de existir na Staging. |
+| Cliente removido da origem | A versão corrente do cliente é fechada na `Dim_Customer` (SCD Tipo 2); os factos históricos mantêm a ligação à versão válida na data do movimento. |
 | Cliente muda de segmento de risco (ver também secção 3) | O movimento fica associado à versão do cliente válida na data do movimento ("como era"). A versão atual ("como é agora") obtém-se pela versão corrente do cliente (SCD Tipo 2). |
 
 ## 3. Dimensões
@@ -52,12 +53,10 @@ As dimensões descrevem o contexto de cada movimento e permitem filtrar e agrupa
 | Dimensão | Responsável | Chave substituta | Chave de negócio | Principais atributos | Permite analisar o volume… |
 |---|---|---|---|---|---|
 | Dim_Customer | Elemento 3 (partilhada) | `customer_sk` | `customer_id` | nome, data de nascimento, distrito, segmento de risco | por segmento de risco (P2), distrito e idade (P1) |
-| Dim_Time | Elemento 3 (partilhada) | `date_sk` | data | dia, mês, trimestre, ano | por dia, mês, ano (P3) |
+| Dim_Time | Elemento 3 (partilhada) | `date_sk` | `full_date` | dia, mês, trimestre, ano | por dia, mês, ano (P3) |
 | Dim_Agency | Elemento 3 (partilhada) | `agency_sk` | `agency_id` | nome, distrito, região | por agência, distrito, região |
 | Dim_Transaction_Type | Elemento 4 | `transaction_type_sk` | `transaction_type` | tipo de movimento | por tipo (Depósito, Levantamento, Transferência): filtra depósitos e transferências (P2, P3) |
 | Dim_Account | Elemento 4 | `account_sk` | `account_id` | tipo de conta, data de abertura | por tipo de conta (Corrente, Poupança) |
-
-> Os nomes das chaves das dimensões partilhadas são provisórios e têm de ser confirmados com o Elemento 3.
 
 **Idade (P1):** não é guardada na Dim_Customer, porque muda todos os dias. Calcula-se na consulta a partir da data de nascimento e da data do movimento (idade do cliente quando fez o movimento), e agrupa-se em faixas: menos de 30, 30 a 49, 50 ou mais.
 
@@ -65,7 +64,7 @@ As dimensões descrevem o contexto de cada movimento e permitem filtrar e agrupa
 - Dim_Time: dia → mês → trimestre → ano
 - Dim_Agency: agência → distrito → região
 
-**Dimensão degenerada:** o `transaction_id` fica diretamente na tabela de factos, sem tabela de dimensão própria, porque não tem atributos descritivos (uma tabela só com o identificador não acrescentaria informação). Serve para:
+**Dimensão degenerada:** o `transaction_id` fica diretamente na tabela de factos, sem tabela de dimensão própria, porque não tem atributos descritivos (uma tabela só com o identificador não acrescentaria informação). É também a chave primária da fact table e serve para:
 - rastreabilidade (ligar cada facto ao movimento original na origem);
 - merge (identificar movimentos novos, alterados e removidos na origem).
 
@@ -100,7 +99,7 @@ transactions.account_id → accounts.agency_id   → Dim_Agency
 
 Os clientes contam-se pela chave de negócio (`customer_id`) e não pela `customer_sk`: com SCD Tipo 2, o mesmo cliente pode ter várias versões e seria contado mais do que uma vez.
 
-**Exemplo com os 5 primeiros movimentos da origem:**
+**Exemplo ilustrativo com cinco movimentos:**
 
 | Segmento | Volume | Nº movimentos | Valor médio |
 |---|---|---|---|
@@ -115,12 +114,12 @@ Esta tabela não tem medidas semi-aditivas. O **saldo** de uma conta seria semi-
 
 ## 5. Limitações dos dados atuais
 
-Nos dados gerados (ramo `feature/data-generation`), o gerador de movimentos só cria padrões por segmento de risco:
+Com base nos resultados gerados em 14/12/2026:
 
-| Questão | O que os dados mostram | O que falta no gerador |
+| Questão | O que os dados mostram | Limitação |
 |---|---|---|
-| P1 | Cerca de 20 movimentos por cliente e 4 000 € por movimento em todas as faixas etárias: sem padrão | Padrão por idade |
-| P2 | Volume por cliente: Baixo 120 853 €, Médio 58 416 €, Alto 16 755 € | — |
-| P3 | Depósitos e transferências sobem de 0,7 M€ (2022) para 257,9 M€ (2026), apenas porque as datas são sorteadas entre a abertura da conta e hoje | Datas num período fixo, com um padrão no tempo documentado |
+| P1 | As faixas etárias apresentam utilização semelhante: entre 21,3 e 23,1 movimentos por cliente ativo e entre 84 899 € e 93 486 € de volume por cliente. | O gerador não cria um padrão específico por idade; os resultados não demonstram diferenças reais de comportamento por faixa etária. |
+| P2 | O volume por cliente ativo é de 103 640 € no segmento Baixo, 48 213 € no Médio e 13 542 € no Alto. | Os resultados refletem os padrões definidos nos dados sintéticos e não devem ser generalizados para clientes reais. |
+| P3 | O volume anual de depósitos e transferências passa de cerca de 0,53 M€ em 2022 para 259,65 M€ em 2026. | O crescimento é influenciado pela forma como as datas dos movimentos são geradas entre a abertura da conta e a data atual; não deve ser interpretado como crescimento real do negócio. |
 
-Os distritos dos clientes têm ainda valores colados (por exemplo "BejaPorto"), que afetam a análise por distrito da P1.
+Na execução atual, os distritos aparecem com valores separados e legíveis nos resultados. Ainda assim, a análise por distrito deve ser interpretada como análise de dados sintéticos.

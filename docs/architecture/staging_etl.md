@@ -1,127 +1,168 @@
-# Staging, ETL e dimensões partilhadas (Elemento 2)
+# Staging, ETL e dimensões partilhadas
 
-Documentação técnica da camada de **staging**, do **pipeline ETL** e das dimensões **Dim_Time**, **Dim_Agency** e **Dim_Customer (SCD Tipo 2)**. Responde às secções 4, 6, 8.1, 8.2 e 8.3 do enunciado, na parte que diz respeito a estes componentes.
+Documentação técnica da camada **Staging**, do **pipeline ETL** e das dimensões **Dim_Time**, **Dim_Agency** e **Dim_Customer (SCD Tipo 2)**.
 
-Branch: `feature/staging-etl`.
+Este documento descreve a implementação, as regras de transformação, as decisões de arquitetura e os procedimentos de execução e validação destes componentes da Sigma Bank Analytics Platform.
 
 ---
 
 ## 1. O que este componente faz
 
-```
- Origem (sigma_source)            Data warehouse (sigma_dw)
- Core Banking System              ┌──────────────────────────────────────────────┐
- ┌───────────────┐  extração      │ stg  (substituída em cada execução)          │
- │ agencies      │  completa,     │   stg_agencies, stg_customers,               │
- │ customers     │ ─────────────► │   stg_accounts, stg_transactions             │
- │ accounts      │  só leitura    │            │ validações                      │
- │ transactions  │  (etl_reader)  │            ▼ merge (uma transação)           │
- └───────────────┘                │ gold (persistente)                           │
-                                  │   dim_time, dim_agency, dim_customer (SCD2)  │
-                                  │   dim_account, dim_transaction_type,         │
-                                  │   fact_bank_transaction   ← star schema      │
-                                  │ etl.run_log (registo das execuções)          │
-                                  └──────────────────────────────────────────────┘
+A componente Staging e ETL assegura a transferência dos dados do sistema operacional do banco para o Data Warehouse, preparando-os para análise através do modelo dimensional.
+
+```text
+ Origem (sigma_source)              Data Warehouse (sigma_dw)
+ Core Banking System
+ ┌───────────────┐                 ┌──────────────────────────────┐
+ │ agencies      │  extração       │ stg (substituída em cada     │
+ │ customers     │ ──────────────► │ execução)                    │
+ │ accounts      │  completa       │ stg_agencies                 │
+ │ transactions  │  só leitura     │ stg_customers                │
+ └───────────────┘                 │ stg_accounts                 │
+                                   │ stg_transactions             │
+                                   │          │                   │
+                                   │     Validações               │
+                                   │          │                   │
+                                   │       Merge                  │
+                                   │          ▼                   │
+                                   │ gold (persistente)           │
+                                   │ dim_time                     │
+                                   │ dim_agency                   │
+                                   │ dim_customer (SCD2)          │
+                                   │ dim_account                  │
+                                   │ dim_transaction_type         │
+                                   │ fact_bank_transaction        │
+                                   │ etl.run_log                  │
+                                   └──────────────────────────────┘
 ```
 
-| Camada | Responsabilidade (enunciado, secção 4) | Implementação |
-|---|---|---|
-| Origem | Sistema operacional, acedido só para leitura | BD `sigma_source`, com PK e FK. O pipeline usa o utilizador `etl_reader` (só `SELECT`). |
-| Staging | Cópia da origem, sem transformações de negócio, substituída em cada execução | Schema `stg`: `TRUNCATE` + `COPY` das 4 tabelas numa transação. |
-| Data warehouse | Star schema persistente com histórico | Schema `gold`: merge (inserir/atualizar/remover), nunca reconstruído. |
+| Camada         | Responsabilidade                                                    | Implementação                                                                   |
+| -------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Origem         | Sistema operacional, acedido apenas para leitura pelo pipeline      | Base de dados `sigma_source`, com chaves primárias e estrangeiras.              |
+| Staging        | Cópia temporária dos dados de origem, sem transformações de negócio | Schema `stg`, com substituição integral das tabelas em cada execução.           |
+| Data Warehouse | Armazenamento dimensional persistente e histórico                   | Schema `gold`, com operações de inserção, atualização e tratamento de remoções. |
 
-**Divisão do trabalho:** Dim_Account, Dim_Transaction_Type e Fact_Bank_Transaction são do star schema (`feature/star-schema`). O pipeline deste branch corre esses ficheiros pela ordem certa, dentro da mesma transação.
+A componente integra-se com o trabalho de modelação dimensional: as dimensões `Dim_Account` e `Dim_Transaction_Type`, assim como a tabela de factos `Fact_Bank_Transaction`, são carregadas no mesmo pipeline.
 
 ---
 
-## 2. Origem
+## 2. Base de dados de origem
 
-Tabelas carregadas a partir dos CSV do gerador de dados (`data/source`):
+Os dados de origem são carregados a partir dos ficheiros CSV disponibilizados pelo gerador de dados sintéticos, localizados em `data/source/`.
 
-| Tabela | Chave primária | Chaves estrangeiras | Linhas (dados atuais) |
-|---|---|---|---:|
-| `agencies` | `agency_id` | — | 15 |
-| `customers` | `customer_id` | — | 5 000 |
-| `accounts` | `account_id` | `customer_id` → customers, `agency_id` → agencies | 10 000 |
-| `transactions` | `transaction_id` | `account_id` → accounts | 100 000 |
+| Tabela         | Chave primária   | Chaves estrangeiras                               | Registos iniciais |
+| -------------- | ---------------- | ------------------------------------------------- | ----------------: |
+| `agencies`     | `agency_id`      | —                                                 |                15 |
+| `customers`    | `customer_id`    | —                                                 |             5 000 |
+| `accounts`     | `account_id`     | `customer_id` → customers; `agency_id` → agencies |            10 000 |
+| `transactions` | `transaction_id` | `account_id` → accounts                           |           100 000 |
 
-`loans`, `loan_payments` e `digital_events` são geradas mas **não são carregadas**: não fazem parte do star schema escolhido (não há drill-across).
+Os ficheiros relativos a `loans`, `loan_payments` e `digital_events` são gerados, mas não são carregados nesta implementação, uma vez que não fazem parte do modelo dimensional selecionado.
 
-O módulo `src/ingestion/source_db.py` faz o papel da **aplicação do banco**, que é quem escreve na origem:
-- `init`: cria as tabelas (`sql/source/00_create_source.sql`) e carrega o estado inicial;
-- `apply-snapshot --snapshot N`: aplica um cenário CDC. Compara cada `<tabela>_snapshot_N.csv` com a tabela pela chave primária e aplica DELETE, UPDATE e INSERT numa transação. Se o snapshot violar uma FK (por exemplo, apagar um cliente que ainda tem contas), nada é alterado e é mostrado o motivo.
+### 2.1 Inicialização da origem
 
-O **pipeline nunca escreve na origem**.
+O módulo `src/ingestion/source_db.py` simula a aplicação operacional do banco, responsável por escrever na base de dados de origem.
+
+Disponibiliza duas operações:
+
+- `init`: cria as estruturas da origem e carrega os dados iniciais a partir dos CSV.
+- `apply-snapshot`: aplica um snapshot à origem, comparando os registos existentes com os dados do snapshot.
+
+A aplicação de snapshots permite simular operações CDC (Change Data Capture):
+
+- `INSERT`: registos novos;
+- `UPDATE`: registos existentes cujo conteúdo foi alterado;
+- `DELETE`: registos que deixaram de existir no snapshot.
+
+Estas operações são executadas numa única transação. Se uma remoção violar uma chave estrangeira, a transação é revertida e a origem mantém o estado anterior.
+
+**O pipeline ETL não escreve diretamente na base de dados de origem.** Utiliza um utilizador de leitura (`etl_reader`), enquanto as alterações à origem são simuladas separadamente pelo módulo de ingestão.
 
 ---
 
 ## 3. Staging (schema `stg`)
 
-### 3.1 Regras
+### 3.1 Regras de implementação
 
-1. **Cópia 1:1**: mesmas colunas, nomes, tipos e valores da origem. Não há limpeza, derivação nem regras de negócio.
-2. **Extração completa** em cada execução, com colunas explícitas (nunca `SELECT *`): uma coluna nova na origem não muda a staging sem aviso.
-3. **Substituída em cada execução**: `TRUNCATE` das 4 tabelas e `COPY`, numa só transação. Se algo falhar, a staging fica como estava (nunca meio carregada).
-4. **Colunas técnicas de linhagem**: `_batch_id` (execução que carregou a linha) e `_extracted_at` (momento da extração).
-5. **Contagem de controlo**: depois da carga, o número de linhas de cada tabela de staging tem de ser igual ao número de linhas extraídas.
-6. Sem FKs na staging: a integridade é **verificada** (secção 4), não imposta.
+A camada Staging funciona como uma área intermédia entre a origem e o Data Warehouse.
+
+As principais regras são:
+
+1. **Cópia dos dados:** mantém as colunas, nomes, tipos e valores da origem, sem aplicar transformações de negócio.
+2. **Extração completa:** em cada execução são extraídas as quatro tabelas utilizadas pelo modelo.
+3. **Substituição integral:** as tabelas de staging são substituídas em cada execução através de `TRUNCATE` e `COPY`, dentro de uma transação.
+4. **Metadados técnicos:** cada registo contém `_batch_id`, que identifica a execução, e `_extracted_at`, que identifica o momento da extração.
+5. **Controlo de contagens:** depois da carga, são verificadas as quantidades de registos carregados.
+6. **Validação da integridade:** a staging não impõe chaves estrangeiras; as relações entre tabelas são verificadas na fase de validação.
+
+A substituição da staging é transacional. Se ocorrer uma falha durante a carga, a operação é revertida, evitando deixar as tabelas parcialmente carregadas.
 
 ### 3.2 Dicionário de dados
 
-| Tabela | Coluna | Tipo | Chave | Origem |
-|---|---|---|---|---|
-| `stg_agencies` | `agency_id` | integer | BK | `agencies.agency_id` |
-| | `agency_name` | text | | `agencies.agency_name` |
-| | `district` | text | | `agencies.district` |
-| | `region` | text | | `agencies.region` |
-| | `opening_date` | date | | `agencies.opening_date` |
-| `stg_customers` | `customer_id` | text | BK | `customers.customer_id` |
-| | `name` | text | | `customers.name` |
-| | `birth_date` | date | | `customers.birth_date` |
-| | `district` | text | | `customers.district` |
-| | `risk_segment` | text | | `customers.risk_segment` |
-| | `registration_date` | date | | `customers.registration_date` |
-| `stg_accounts` | `account_id` | text | BK | `accounts.account_id` |
-| | `customer_id` | text | ref. cliente | `accounts.customer_id` |
-| | `agency_id` | integer | ref. agência | `accounts.agency_id` |
-| | `account_type` | text | | `accounts.account_type` |
-| | `opening_date` | date | | `accounts.opening_date` |
-| `stg_transactions` | `transaction_id` | text | BK | `transactions.transaction_id` |
-| | `account_id` | text | ref. conta | `transactions.account_id` |
-| | `transaction_type` | text | | `transactions.transaction_type` |
-| | `amount` | numeric(12,2) | | `transactions.amount` |
-| | `transaction_date` | date | | `transactions.transaction_date` |
-| todas | `_batch_id` | text | | gerado pelo pipeline |
-| todas | `_extracted_at` | timestamptz | | gerado pelo pipeline |
+| Tabela             | Coluna              | Tipo          | Chave                 | Origem                          |
+| ------------------ | ------------------- | ------------- | --------------------- | ------------------------------- |
+| `stg_agencies`     | `agency_id`         | integer       | BK                    | `agencies.agency_id`            |
+|                    | `agency_name`       | text          |                       | `agencies.agency_name`          |
+|                    | `district`          | text          |                       | `agencies.district`             |
+|                    | `region`            | text          |                       | `agencies.region`               |
+|                    | `opening_date`      | date          |                       | `agencies.opening_date`         |
+| `stg_customers`    | `customer_id`       | text          | BK                    | `customers.customer_id`         |
+|                    | `name`              | text          |                       | `customers.name`                |
+|                    | `birth_date`        | date          |                       | `customers.birth_date`          |
+|                    | `district`          | text          |                       | `customers.district`            |
+|                    | `risk_segment`      | text          |                       | `customers.risk_segment`        |
+|                    | `registration_date` | date          |                       | `customers.registration_date`   |
+| `stg_accounts`     | `account_id`        | text          | BK                    | `accounts.account_id`           |
+|                    | `customer_id`       | text          | Referência ao cliente | `accounts.customer_id`          |
+|                    | `agency_id`         | integer       | Referência à agência  | `accounts.agency_id`            |
+|                    | `account_type`      | text          |                       | `accounts.account_type`         |
+|                    | `opening_date`      | date          |                       | `accounts.opening_date`         |
+| `stg_transactions` | `transaction_id`    | text          | BK                    | `transactions.transaction_id`   |
+|                    | `account_id`        | text          | Referência à conta    | `transactions.account_id`       |
+|                    | `transaction_type`  | text          |                       | `transactions.transaction_type` |
+|                    | `amount`            | numeric(12,2) |                       | `transactions.amount`           |
+|                    | `transaction_date`  | date          |                       | `transactions.transaction_date` |
+| Todas              | `_batch_id`         | text          |                       | Gerado pelo pipeline            |
+| Todas              | `_extracted_at`     | timestamptz   |                       | Gerado pelo pipeline            |
 
-O perfil dos dados (cardinalidade, nulos, unicidade, intervalos, distribuições) é gerado automaticamente em [`docs/data_profile/staging_profile.md`](../data_profile/staging_profile.md).
+BK significa Business Key, ou seja, a chave natural proveniente do sistema de origem.
+
+O perfil dos dados, incluindo cardinalidade, valores nulos, unicidade, intervalos e distribuições, é produzido pelo módulo `src/transformations/profile_staging.py` e documentado em `docs/data_profile/staging_profile.md`.
 
 ---
 
-## 4. Validações da staging
+## 4. Validações da Staging
 
-`src/transformations/validate_staging.py`. As validações **verificam e registam; não corrigem**. Um problema nos dados corrige-se na origem (no gerador), não se esconde na staging.
+As validações são implementadas em `src/transformations/validate_staging.py`.
 
-| Verificação | Tabelas | Severidade |
-|---|---|---|
-| Tabela não vazia | todas | **crítica** |
-| Chave de negócio não nula | todas | **crítica** |
-| Chave de negócio única | todas | **crítica** |
-| Colunas obrigatórias não nulas | todas | aviso |
-| Movimento → conta existente; conta → cliente e agência existentes | transactions, accounts | aviso |
-| Domínios: `risk_segment`, `transaction_type`, `account_type`, distritos portugueses | customers, agencies, accounts, transactions | aviso |
-| `amount` > 0 | transactions | aviso |
-| Movimento não anterior à abertura da conta; conta não anterior ao registo do cliente | transactions, accounts | aviso |
-| Movimento não posterior à data de referência | transactions | aviso |
-| Cliente maior de idade no registo | customers | aviso |
+O objetivo é identificar problemas de qualidade e integridade antes de carregar os dados no Data Warehouse.
 
-**Política:**
-- **Crítica**: o pipeline pára antes de tocar no data warehouse. Uma tabela vazia faria o merge apagar todos os factos e fechar todos os clientes. Chaves nulas ou repetidas quebrariam o grão.
-- **Aviso**: regista em `etl.run_log` e continua. O merge sabe lidar com o caso (por exemplo, um movimento sem conta não é carregado e o merge de factos emite um `WARNING`).
+As validações identificam problemas, mas não corrigem automaticamente os dados. A correção deve ocorrer na origem ou no gerador de dados, preservando a fidelidade da Staging.
 
-**Resultado com os dados atuais:** 27 de 29 verificações sem problemas.
-- 602 clientes com distrito inválido: `BejaPorto` e `BragançaCoimbra` (falta uma vírgula na lista de distritos do gerador). **Corrigir no gerador.**
-- 166 clientes registados antes dos 18 anos. **Rever o gerador.**
+| Verificação                                                                   | Tabelas                                      | Severidade |
+| ----------------------------------------------------------------------------- | -------------------------------------------- | ---------- |
+| Tabela não vazia                                                              | Todas                                        | Crítica    |
+| Chave de negócio não nula                                                     | Todas                                        | Crítica    |
+| Chave de negócio única                                                        | Todas                                        | Crítica    |
+| Colunas obrigatórias não nulas                                                | Todas                                        | Aviso      |
+| Movimento associado a uma conta existente                                     | Transactions                                 | Aviso      |
+| Conta associada a cliente e agência existentes                                | Accounts                                     | Aviso      |
+| Domínios válidos de segmentos, tipos de transação, tipos de conta e distritos | Customers, agencies, accounts e transactions | Aviso      |
+| Valor da transação superior a zero                                            | Transactions                                 | Aviso      |
+| Datas coerentes entre movimentos, contas e registos de clientes               | Transactions e accounts                      | Aviso      |
+| Movimento não posterior à data de referência                                  | Transactions                                 | Aviso      |
+| Cliente maior de idade no momento do registo                                  | Customers                                    | Aviso      |
+
+### 4.1 Política de validação
+
+Existem dois níveis de severidade:
+
+- **Crítica:** interrompe o pipeline antes de qualquer alteração no Data Warehouse. Por exemplo, uma tabela vazia poderia provocar a remoção indevida de factos ou o encerramento de versões de clientes.
+- **Aviso:** regista o problema em `etl.run_log`, mas permite a continuação do pipeline.
+
+Os resultados das validações são guardados no registo da execução.
+
+Na execução do cenário CDC testado, foram registados avisos relativos a dados de clientes, incluindo registos de clientes com idade inferior a 18 anos no momento do registo. Estes problemas não provocaram falhas críticas e foram sinalizados pelo sistema.
 
 ---
 
@@ -129,200 +170,394 @@ O perfil dos dados (cardinalidade, nulos, unicidade, intervalos, distribuições
 
 ### 5.1 Dim_Time
 
-| | |
-|---|---|
-| Grão | um dia |
-| Surrogate key | `date_sk` (AAAAMMDD, ex.: 20261210) |
-| Business key | `full_date` |
-| Atributos | `day`, `day_of_week` (ISO), `day_name`, `is_weekend`, `month`, `month_name`, `year_month`, `quarter`, `year` |
-| Hierarquia | dia → mês → trimestre → ano |
-| Origem | gerada (não vem da origem): de 1 de janeiro do ano do movimento mais antigo até 31 de dezembro do ano seguinte ao mais recente |
-| Carga | `20_load_dim_time.sql`: insere só os dias em falta |
+A dimensão temporal permite analisar os movimentos bancários ao longo do tempo.
+
+| Característica | Implementação                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------ |
+| Grão           | Um registo por dia                                                                                     |
+| Surrogate Key  | `date_sk`                                                                                              |
+| Business Key   | `full_date`                                                                                            |
+| Atributos      | `day`, `day_of_week`, `day_name`, `is_weekend`, `month`, `month_name`, `year_month`, `quarter`, `year` |
+| Hierarquia     | Dia → Mês → Trimestre → Ano                                                                            |
+| Origem         | Gerada a partir do intervalo temporal dos movimentos                                                   |
+| Carregamento   | `sql/gold/20_load_dim_time.sql`                                                                        |
+
+A chave substituta `date_sk` utiliza o formato AAAAMMDD. Por exemplo, a data 13 de dezembro de 2026 corresponde a `20261213`.
+
+A dimensão é carregada de forma idempotente, inserindo apenas os dias em falta.
 
 ### 5.2 Dim_Agency (SCD Tipo 1)
 
-| | |
-|---|---|
-| Grão | uma agência |
-| Surrogate key / business key | `agency_sk` / `agency_id` |
-| Atributos (todos Tipo 1) | `agency_name`, `district`, `region`, `opening_date` |
-| Hierarquia | agência → distrito → região |
-| Remoção na origem | a agência mantém-se (os factos antigos precisam dela) |
-| Carga | `21_load_dim_agency.sql`: `INSERT … ON CONFLICT DO UPDATE … WHERE IS DISTINCT FROM` (só escreve se algo mudou) |
+A dimensão das agências representa as unidades bancárias.
+
+| Característica | Implementação                                       |
+| -------------- | --------------------------------------------------- |
+| Grão           | Uma agência                                         |
+| Surrogate Key  | `agency_sk`                                         |
+| Business Key   | `agency_id`                                         |
+| Atributos      | `agency_name`, `district`, `region`, `opening_date` |
+| Hierarquia     | Agência → Distrito → Região                         |
+| Tipo SCD       | Tipo 1                                              |
+| Carregamento   | `sql/gold/21_load_dim_agency.sql`                   |
+
+A dimensão utiliza SCD Tipo 1. Quando um atributo é alterado, o valor anterior é substituído pelo novo, sem manter versões históricas.
+
+A carga utiliza `INSERT ... ON CONFLICT DO UPDATE` e a comparação `IS DISTINCT FROM`, evitando atualizações desnecessárias quando os valores não sofreram alterações.
+
+As agências não são removidas da dimensão quando desaparecem da origem, permitindo preservar as referências dos factos históricos.
 
 ### 5.3 Dim_Customer (SCD Tipo 2)
 
-Uma linha por **versão** de cliente.
+A dimensão de clientes utiliza Slowly Changing Dimension Tipo 2 para preservar o histórico das alterações dos atributos relevantes para a análise.
 
-| Atributo | SCD | Justificação |
-|---|---|---|
-| `customer_id` | — | business key |
-| `district` | **Tipo 2** | a P1 analisa por distrito: o movimento deve contar no distrito onde o cliente vivia na data do movimento |
-| `risk_segment` | **Tipo 2** | a P2 analisa por segmento: o movimento deve contar no segmento que o cliente tinha nessa data |
-| `name`, `birth_date`, `registration_date` | Tipo 1 | só mudam por correção; o valor antigo não tem interesse analítico |
+Cada cliente pode ter várias versões na dimensão, sendo cada versão identificada por uma surrogate key diferente.
 
-| Coluna de histórico | Significado |
-|---|---|
-| `customer_sk` | surrogate key de cada versão; é a que fica guardada no facto |
-| `valid_from` | primeiro dia de validade (inclusive) |
-| `valid_to` | último dia de validade (inclusive); `9999-12-31` na versão corrente |
-| `current_flag` | `TRUE` só na versão corrente; um índice único garante no máximo uma por cliente |
+#### Atributos e estratégia SCD
 
-Os intervalos são **fechados e não se sobrepõem**. Cada movimento encontra exatamente uma versão com `transaction_date BETWEEN valid_from AND valid_to`, que é a ligação usada pelo merge da tabela de factos.
+| Atributo            | Estratégia   | Justificação                                                                               |
+| ------------------- | ------------ | ------------------------------------------------------------------------------------------ |
+| `customer_id`       | Business Key | Identifica o cliente no sistema de origem.                                                 |
+| `district`          | SCD Tipo 2   | Permite analisar os movimentos de acordo com o distrito do cliente na data da transação.   |
+| `risk_segment`      | SCD Tipo 2   | Permite analisar os movimentos segundo o segmento de risco existente na data da transação. |
+| `name`              | SCD Tipo 1   | Correções do nome substituem o valor existente.                                            |
+| `birth_date`        | SCD Tipo 1   | Correções da data de nascimento substituem o valor existente.                              |
+| `registration_date` | SCD Tipo 1   | Correções da data de registo substituem o valor existente.                                 |
 
-**Regras do merge** (`22_merge_dim_customer.sql`, A = data de referência da execução):
+#### Atributos de controlo histórico
 
-| Situação na origem | Ação |
-|---|---|
-| Cliente novo | Versão 1 com `valid_from = 1900-01-01` (cobre todos os movimentos já existentes) |
-| Mudou um atributo Tipo 1 | Substitui em **todas** as versões, sem criar versão nova |
-| Mudou `district` ou `risk_segment` | Fecha a corrente (`valid_to = A − 1`, `current_flag = FALSE`) e insere nova versão com `valid_from = A` |
-| Segunda mudança no mesmo dia | Corrige a versão criada nesse dia (o grão do histórico é o dia) |
-| Desapareceu da origem | Mantém as versões (os factos antigos continuam ligados) e fecha a corrente: o cliente deixa de aparecer em "como é agora" |
-| Voltou a aparecer | Nova versão corrente com `valid_from = A` |
-| Igual | Nada |
+| Coluna         | Significado                                                    |
+| -------------- | -------------------------------------------------------------- |
+| `customer_sk`  | Surrogate key que identifica uma versão específica do cliente. |
+| `valid_from`   | Primeiro dia de validade da versão, inclusive.                 |
+| `valid_to`     | Último dia de validade da versão, inclusive.                   |
+| `current_flag` | Indica se a versão corresponde à versão corrente do cliente.   |
 
-**Proteções** (o merge é cancelado sem escrever nada se):
-- `stg.stg_customers` estiver vazia;
-- houver `customer_id` repetidos na staging;
-- a data de referência for anterior à versão corrente mais recente (não se pode "voltar atrás no tempo").
+A versão corrente utiliza a data `9999-12-31` em `valid_to` e apresenta `current_flag = TRUE`.
 
-**Porque `valid_from = A` (a data da execução)?** A origem não regista quando um cliente mudou de segmento. A data em que o pipeline deteta a mudança é a melhor aproximação disponível. Num sistema real, usar-se-ia a data da alteração no sistema operacional (uma coluna `updated_at` ou um log de CDC).
+Os intervalos de validade são fechados e não se sobrepõem. Assim, cada movimento é associado à versão do cliente válida na data da transação, através da condição:
+
+```sql
+transaction_date BETWEEN valid_from AND valid_to
+```
+
+#### Regras de carregamento SCD Tipo 2
+
+A implementação encontra-se em `sql/gold/22_merge_dim_customer.sql`.
+
+Considerando `A` como a data de referência da execução:
+
+| Situação                                  | Comportamento                                                                                       |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Cliente novo                              | É criada uma primeira versão com `valid_from = 1900-01-01`.                                         |
+| Alteração de atributo Tipo 1              | O valor é atualizado em todas as versões do cliente.                                                |
+| Alteração de `district` ou `risk_segment` | A versão corrente é fechada com `valid_to = A - 1` e é criada uma nova versão com `valid_from = A`. |
+| Segunda alteração no mesmo dia            | A versão criada nesse dia é corrigida, mantendo o grão diário do histórico.                         |
+| Cliente removido da origem                | A versão corrente é fechada, preservando as versões anteriores e as ligações aos factos.            |
+| Cliente que regressa à origem             | É criada uma nova versão corrente com `valid_from = A`.                                             |
+| Sem alterações                            | Não é efetuada qualquer escrita.                                                                    |
+
+#### Proteções do merge
+
+O merge da dimensão é cancelado se:
+
+- A tabela `stg.stg_customers` estiver vazia.
+- Existirem `customer_id` repetidos na Staging.
+- A data de referência for anterior à data da versão corrente mais recente.
+
+A utilização da data de referência da execução como início de validade resulta de uma limitação da origem: não existe um registo temporal da data efetiva em que os atributos do cliente foram alterados.
+
+Num sistema real, seria preferível utilizar um atributo `updated_at` ou um mecanismo de CDC baseado no registo efetivo das alterações.
 
 ---
 
-## 6. Pipeline (`src/pipeline.py`)
+## 6. Pipeline ETL (`src/pipeline.py`)
 
+O pipeline é responsável por coordenar a extração, a carga da Staging, as validações e o carregamento do Data Warehouse.
+
+A execução pode receber uma data de referência através do argumento `--as-of`.
+
+```bash
+python -m src.pipeline --as-of 2026-12-13
 ```
-python -m src.pipeline [--as-of AAAA-MM-DD]
-```
 
-| Passo | O quê | Transação |
-|---|---|---|
-| 1 | Cria schemas e tabelas em falta (DDL idempotentes; nunca apaga) | própria |
-| 2 | Extração completa da origem e substituição da staging | própria (staging inteira ou nada) |
-| 3 | Validações; falha crítica → pára | só leitura |
-| 4 | Merge: Dim_Time → Dim_Agency → Dim_Customer → Dim_Account → Dim_Transaction_Type → Fact_Bank_Transaction | **uma única** (data warehouse inteiro ou nada) |
-| 5 | Registo em `etl.run_log` | própria |
+### 6.1 Etapas do pipeline
 
-**Contagem das escritas:** no fim do passo 4, ainda dentro da transação, o pipeline lê `pg_stat_xact_user_tables`. É o próprio PostgreSQL que conta as linhas inseridas, atualizadas e apagadas em cada tabela `gold` nessa transação. É esta a evidência de que **uma segunda execução sem alterações na origem não escreve nada** (enunciado, 4.1).
+| Etapa | Operação                                                                | Transação           |
+| ----- | ----------------------------------------------------------------------- | ------------------- |
+| 1     | Criação dos schemas e das tabelas em falta, através de DDL idempotentes | Própria             |
+| 2     | Extração completa da origem e substituição da Staging                   | Uma transação       |
+| 3     | Validações técnicas dos dados da Staging                                | Leitura             |
+| 4     | Merge das dimensões e da tabela de factos                               | Uma única transação |
+| 5     | Registo do resultado da execução em `etl.run_log`                       | Própria             |
 
-**Data de referência (`--as-of`):** a data em que o pipeline "vê" a origem. Serve de `valid_from` às novas versões SCD2 e permite reproduzir a demonstração com datas fixas. Por omissão, é a data do dia.
+A ordem de carregamento do Data Warehouse é:
 
-`etl.run_log` guarda, por execução: `run_id`, data de referência, início, fim, estado (`running` / `success` / `failed`), linhas por tabela de staging, resultado de cada validação, alterações por tabela `gold` e mensagem de erro.
+1. `Dim_Time`
+2. `Dim_Agency`
+3. `Dim_Customer`
+4. `Dim_Account`
+5. `Dim_Transaction_Type`
+6. `Fact_Bank_Transaction`
+
+A ordem garante que as dimensões são carregadas antes da tabela de factos, permitindo resolver corretamente as surrogate keys.
+
+### 6.2 Idempotência
+
+O pipeline foi desenvolvido para ser idempotente.
+
+Isto significa que, quando é executado novamente sem alterações na origem, não deve introduzir alterações desnecessárias no Data Warehouse.
+
+A implementação utiliza as operações de merge e mecanismos de comparação dos valores existentes para evitar escritas desnecessárias.
+
+No final da transação de carregamento, o pipeline consulta `pg_stat_xact_user_tables`, permitindo obter as contagens de registos inseridos, atualizados e apagados em cada tabela do schema `gold`.
+
+Uma execução repetida sem alterações deve apresentar zero escritas no Data Warehouse.
+
+### 6.3 Data de referência
+
+O argumento `--as-of` representa a data em que o pipeline observa o estado da origem.
+
+É utilizado no carregamento da dimensão `Dim_Customer` para determinar a validade das novas versões SCD Tipo 2.
+
+A possibilidade de definir explicitamente esta data permite reproduzir cenários de alterações históricas.
+
+### 6.4 Registo das execuções
+
+A tabela `etl.run_log` mantém o histórico das execuções do pipeline.
+
+São registados:
+
+- `run_id`: identificador da execução;
+- `as_of_date`: data de referência;
+- `started_at` e `finished_at`: início e fim;
+- `status`: estado da execução (`running`, `success` ou `failed`);
+- `staging_rows`: contagem de registos carregados na Staging;
+- `validation`: resultados das validações;
+- `dw_changes`: alterações realizadas nas tabelas do Data Warehouse;
+- `error_message`: informação sobre eventuais erros.
 
 ---
 
-## 7. Linhagem: de onde vem cada tabela do data warehouse
+## 7. Linhagem dos dados
 
-| Tabela `gold` | Staging | Transformação | Ficheiro |
-|---|---|---|---|
-| `dim_time` | `stg_transactions.transaction_date` (só para o intervalo de datas) | gerada dia a dia | `sql/gold/20_load_dim_time.sql` |
-| `dim_agency` | `stg_agencies` | SCD Tipo 1 | `sql/gold/21_load_dim_agency.sql` |
-| `dim_customer` | `stg_customers` | SCD Tipo 2 (secção 5.3) | `sql/gold/22_merge_dim_customer.sql` |
-| `dim_account` | `stg_accounts` | SCD Tipo 1 | `sql/gold/04_load_dim_account.sql` (star schema) |
-| `dim_transaction_type` | `stg_transactions.transaction_type` | valores distintos | `sql/gold/05_load_dim_transaction_type.sql` (star schema) |
-| `fact_bank_transaction` | `stg_transactions` + `stg_accounts` | lookup das surrogate keys; cliente pela versão válida na data | `sql/gold/06_merge_fact_bank_transaction.sql` (star schema) |
+A tabela seguinte identifica a origem e as transformações utilizadas para construir cada tabela do Data Warehouse.
+
+| Tabela `gold`           | Fonte Staging                       | Transformação                                                          | Ficheiro                                      |
+| ----------------------- | ----------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------- |
+| `dim_time`              | `stg_transactions.transaction_date` | Geração do calendário                                                  | `sql/gold/20_load_dim_time.sql`               |
+| `dim_agency`            | `stg_agencies`                      | SCD Tipo 1                                                             | `sql/gold/21_load_dim_agency.sql`             |
+| `dim_customer`          | `stg_customers`                     | SCD Tipo 2                                                             | `sql/gold/22_merge_dim_customer.sql`          |
+| `dim_account`           | `stg_accounts`                      | SCD Tipo 1                                                             | `sql/gold/04_load_dim_account.sql`            |
+| `dim_transaction_type`  | `stg_transactions.transaction_type` | Identificação dos tipos distintos                                      | `sql/gold/05_load_dim_transaction_type.sql`   |
+| `fact_bank_transaction` | `stg_transactions` e `stg_accounts` | Resolução das surrogate keys e associação à versão temporal do cliente | `sql/gold/06_merge_fact_bank_transaction.sql` |
+
+A tabela de factos utiliza as surrogate keys das dimensões para manter as relações do modelo dimensional.
+
+No caso da dimensão de clientes, a associação é feita com base na versão válida na data do movimento, preservando a perspetiva histórica.
 
 ---
 
-## 8. Execução
+## 8. Execução e validação
 
-### 8.1 Local (sem Docker), com PostgreSQL instalado
+A execução dos componentes do projeto é feita através do Docker Compose definido na raiz do repositório.
+
+O ambiente inclui os seguintes serviços:
+
+- `source-db`: base de dados operacional;
+- `dw-db`: base de dados do Data Warehouse;
+- `etl`: execução da inicialização da origem, ingestão e pipeline ETL;
+- `tools`: execução dos geradores de snapshots e dos módulos de analytics.
+
+O serviço `etl` e o serviço `tools` são executados através de profiles do Docker Compose.
+
+### 8.1 Pré-requisitos
+
+- Docker;
+- Docker Compose, incluído no Docker Desktop.
+
+Não é necessária uma instalação local de Python nem das dependências Python do projeto para executar os processos ETL, os geradores de snapshots ou os módulos de analytics.
+
+Todos os comandos seguintes devem ser executados a partir da raiz do repositório.
+
+### 8.2 Construção das imagens
 
 ```bash
-pip install -r requirements.txt
-cp .env.example .env          # e ajustar; depois: set -a; source .env; set +a
-python -m src.ingestion.source_db init               # origem no estado inicial
-python -m src.pipeline --as-of 2026-12-08            # carga inicial
-python -m src.pipeline --as-of 2026-12-08            # 2.ª execução: 0 escritas
-python -m src.transformations.profile_staging        # perfil dos dados
+docker compose --profile etl --profile tools build
 ```
 
-### 8.2 Com Docker
+Este comando constrói as imagens necessárias para os serviços `etl` e `tools`, utilizando o Dockerfile localizado em `docker/etl/Dockerfile`.
 
-`docker/etl/Dockerfile` (imagem do pipeline) e `docker/etl/docker-compose.example.yml` (proposta de serviços `source-db`, `dw-db` e `etl` para o docker-compose final). **Ainda não testados com Docker.**
+### 8.3 Inicialização das bases de dados
 
 ```bash
-docker compose -f docker/etl/docker-compose.example.yml up -d source-db dw-db
-docker compose -f docker/etl/docker-compose.example.yml run --rm etl python -m src.ingestion.source_db init
-docker compose -f docker/etl/docker-compose.example.yml run --rm etl python -m src.pipeline --as-of 2026-12-08
+docker compose up -d source-db dw-db
 ```
 
-### 8.3 Teste ponta a ponta com cenário CDC
+Para verificar o estado dos serviços:
 
 ```bash
-python -m tests.test_cdc_scenario --reset    # APAGA e recria a origem e o data warehouse
+docker compose ps
 ```
 
-Cenário: carga inicial a 2026-12-08, repetição, alterações na origem a 2026-12-10, nova execução e repetição. As alterações são: 3 clientes de Baixo para Alto (um também muda de distrito), 1 movimento novo de cada um, 1 cliente novo com conta e 2 movimentos, 1 correção de nome, 1 correção de valor, 2 movimentos anulados e 1 cliente encerrado com contas e movimentos.
+As bases de dados devem apresentar o estado `healthy` antes da execução dos passos seguintes.
 
-Resultado (dados atuais, 10/12/2026): **todas as 18 verificações passam.**
+### 8.4 Inicialização da origem
 
-| Execução | Escritas no data warehouse |
-|---|---|
-| 1. carga inicial (2026-12-08) | 117 209 (100 000 factos, 5 000 clientes, 10 000 contas, 2 191 dias, 15 agências, 3 tipos) |
-| 2. repetição | **0** |
-| 3. alterações (2026-12-10) | dim_customer: 4 inseridas, 5 atualizadas · factos: 5 inseridos, 1 atualizado, 59 apagados |
-| 4. repetição | **0** |
+```bash
+docker compose --profile etl run --rm etl python -m src.ingestion.source_db init
+```
 
-"Como era" vs "como é agora" (query `sql/analytics/04_…` do star schema), volume de depósitos e transferências:
+Esta operação cria as estruturas da base de dados de origem e carrega os dados iniciais a partir de `data/source/`.
 
-| Segmento | Como era | Como é agora | Diferença |
-|---|---:|---:|---:|
-| Alto | 5 810 348,32 € | 6 002 940,50 € | +192 592,18 € |
-| Baixo | 272 693 581,83 € | 272 500 989,65 € | −192 592,18 € |
-| Médio | 59 768 142,54 € | 59 768 142,54 € | 0,00 € |
+**Nota:** a operação `init` reinicializa os dados das tabelas de origem. Deve ser utilizada apenas quando se pretende carregar novamente o estado inicial.
 
-Os 192 592,18 € são os movimentos antigos dos 3 clientes que passaram de Baixo para Alto: em "como era" contam em Baixo, em "como é agora" contam em Alto.
+### 8.5 Execução do pipeline ETL
+
+```bash
+docker compose --profile etl run --rm etl python -m src.pipeline --as-of 2026-12-13
+```
+
+O pipeline executa a extração da origem, a substituição da Staging, as validações e o merge no Data Warehouse.
+
+A data de referência pode ser alterada de acordo com o cenário que se pretende demonstrar.
+
+### 8.6 Demonstração CDC e SCD Tipo 2
+
+O projeto disponibiliza um cenário reproduzível de alterações na origem através de snapshots.
+
+A geração dos snapshots é realizada pelo serviço `tools`.
+
+**1. Gerar os snapshots**
+
+```bash
+docker compose --profile tools run --rm tools python generators/generate_snapshots.py
+```
+
+O gerador cria os ficheiros `customers_snapshot_1.csv` e `customers_snapshot_2.csv`.
+
+O segundo snapshot simula:
+
+- 20 clientes alterados;
+- 10 clientes removidos, selecionados entre clientes sem contas associadas;
+- 2 novos clientes.
+
+**2. Aplicar o snapshot à origem**
+
+```bash
+docker compose --profile etl run --rm etl python -m src.ingestion.source_db apply-snapshot --snapshot 2
+```
+
+A aplicação do snapshot compara os dados existentes na origem com os dados do snapshot e executa as operações de inserção, atualização e remoção.
+
+**3. Executar novamente o pipeline**
+
+```bash
+docker compose --profile etl run --rm etl python -m src.pipeline --as-of 2026-12-13
+```
+
+O pipeline identifica as alterações na origem e atualiza o Data Warehouse.
+
+As alterações nos atributos `district` e `risk_segment` originam novas versões dos clientes na dimensão `Dim_Customer`, preservando o histórico anterior.
+
+Os clientes removidos deixam de ter uma versão corrente, mas as versões históricas são preservadas.
+
+**4. Verificar a idempotência**
+
+Executar novamente o pipeline sem aplicar novos snapshots:
+
+```bash
+docker compose --profile etl run --rm etl python -m src.pipeline --as-of 2026-12-13
+```
+
+Esta execução permite confirmar que, sem novas alterações na origem, o Data Warehouse não recebe escritas desnecessárias.
+
+### 8.7 Geração dos KPIs e visualizações
+
+Os KPIs e os gráficos são gerados pelo módulo `src.analytics.kpis`, através do serviço `tools`.
+
+```bash
+docker compose --profile tools run --rm tools python -m src.analytics.kpis
+```
+
+Os resultados são disponibilizados nos seguintes ficheiros:
+
+- `docs/analytics/resultados_kpis.md`
+- `docs/figures/p1_faixa_etaria.png`
+- `docs/figures/p2_segmento_risco.png`
+- `docs/figures/p3_evolucao_mensal.png`
+- `docs/figures/scd2_como_era_como_e_agora.png`
+
+A visualização `scd2_como_era_como_e_agora.png` permite comparar os resultados históricos com a classificação atual dos clientes, demonstrando o efeito da estratégia SCD Tipo 2.
 
 ---
 
 ## 9. Decisões de arquitetura
 
-| Decisão | Alternativas consideradas | Escolha e compromisso |
-|---|---|---|
-| Extração | incremental (só o que mudou) | **Completa**: mais simples e permite detetar remoções por comparação. Custo: lê tudo em cada execução, aceitável para ~115 mil linhas. |
-| Staging | incremental / acumulada | **Substituída**: exigida pelo enunciado; garante que reflete exatamente a origem. |
-| Limpeza de dados | corrigir na staging | **Só validar**: a staging tem de ser fiel. A correção é feita no gerador (origem). |
-| Transações | uma por tabela | **Uma para todo o data warehouse**: ou entra tudo ou nada; dimensões e factos nunca ficam desalinhados. |
-| Transferência de dados | `to_sql` do pandas | **COPY** do PostgreSQL: muito mais rápido e não infere tipos (usa os do DDL). |
-| Tipo 2 no cliente | Tipo 1 em tudo | **Tipo 2 em distrito e segmento**: são os atributos de agrupamento das P1 e P2. |
-| Remoção de cliente | apagar da dimensão / só marcar | **Fechar a versão corrente e manter**: os factos históricos continuam ligados e o cliente sai do "como é agora". |
-| Acesso à origem | utilizador com escrita | **`etl_reader` só com SELECT**: garante "acedido apenas para leitura". |
+As decisões de arquitetura procuram equilibrar simplicidade, integridade dos dados, preservação histórica e adequação aos volumes utilizados no projeto.
+
+| Decisão                | Alternativas consideradas                        | Escolha e compromisso                                                                                                                                    |
+| ---------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Extração               | Incremental ou completa                          | Extração completa, por ser mais simples e permitir identificar remoções através da comparação dos dados. Implica ler todos os registos em cada execução. |
+| Staging                | Incremental ou substituída                       | Substituição integral, garantindo que a Staging representa o estado atual da origem.                                                                     |
+| Limpeza de dados       | Corrigir na Staging ou validar                   | Apenas validar na Staging. A correção deve ocorrer na origem, evitando alterar silenciosamente os dados recebidos.                                       |
+| Transações do DW       | Uma transação por tabela ou uma transação global | Uma única transação para o merge do Data Warehouse, garantindo consistência entre dimensões e factos.                                                    |
+| Transferência de dados | `to_sql` do pandas ou `COPY`                     | Utilização de `COPY` do PostgreSQL, reduzindo o custo de carregamento e utilizando os tipos definidos nas tabelas.                                       |
+| Histórico de clientes  | SCD Tipo 1 ou Tipo 2                             | SCD Tipo 2 em distrito e segmento de risco, permitindo análises históricas.                                                                              |
+| Remoção de clientes    | Apagar a dimensão ou preservar histórico         | Fechar a versão corrente e manter as versões anteriores, preservando as referências dos factos.                                                          |
+| Acesso à origem        | Utilizador com permissões de escrita ou leitura  | Utilizador `etl_reader`, limitado a operações de leitura pelo pipeline.                                                                                  |
 
 ---
 
-## 10. Código (enunciado, 8.2)
+## 10. Componentes de código
 
-| Ficheiro | Responsabilidade | Entradas | Saídas | Dependências |
-|---|---|---|---|---|
-| `src/config.py` | URLs (variáveis de ambiente), contrato das tabelas, ordem dos ficheiros SQL | ambiente | constantes | — |
-| `src/db.py` | ligações, execução de ficheiros SQL, avisos do PostgreSQL | URLs, ficheiros SQL | ligações | psycopg2, SQLAlchemy |
-| `src/ingestion/source_db.py` | criar/carregar a origem; aplicar snapshots CDC | CSV | tabelas da origem | `sql/source/00_create_source.sql` |
-| `src/ingestion/extract_load_staging.py` | extração completa e carga da staging | origem | `stg.*` | pandas |
-| `src/transformations/validate_staging.py` | validações técnicas | `stg.*` | lista de resultados | — |
-| `src/transformations/profile_staging.py` | perfil dos dados | `stg.*` | `docs/data_profile/staging_profile.md` | — |
-| `src/pipeline.py` | orquestração e registo | origem | `stg.*`, `gold.*`, `etl.run_log` | todos os acima e `sql/` |
-| `sql/source/00_create_source.sql` | tabelas da origem e utilizador `etl_reader` | — | — | — |
-| `sql/staging/00_create_stg.sql` | tabelas de staging | — | — | — |
-| `sql/etl/00_create_etl_log.sql` | `etl.run_log` | — | — | — |
-| `sql/gold/10_…`, `11_…`, `12_…` | DDL de Dim_Time, Dim_Agency, Dim_Customer | — | — | — |
-| `sql/gold/20_…`, `21_…`, `22_…` | carga/merge dessas dimensões | `stg.*`, `sigma.as_of` | `gold.dim_*` | — |
-| `tests/test_cdc_scenario.py` | teste ponta a ponta do cenário CDC | CSV | relatório OK/FALHA | todos |
+Esta secção identifica os principais ficheiros responsáveis pela implementação da Staging, do pipeline e das dimensões partilhadas.
 
-**Tratamento de erros:**
-- Qualquer exceção faz rollback da transação em curso: a staging e o data warehouse nunca ficam a meio.
-- A execução fica registada como `failed` em `etl.run_log`, com a mensagem de erro, e o pipeline sai com código 1.
-- As validações críticas param o pipeline antes do merge. As proteções do merge da Dim_Customer e da tabela de factos cancelam a transação inteira.
+| Ficheiro                                    | Responsabilidade                                                         | Entradas                     | Saídas                                  | Dependências                      |
+| ------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------- | --------------------------------------- | --------------------------------- |
+| `src/config.py`                             | Configuração das ligações, tabelas e ordem de execução dos ficheiros SQL | Variáveis de ambiente        | Configurações e constantes              | —                                 |
+| `src/db.py`                                 | Gestão das ligações à base de dados e execução de SQL                    | URLs e ficheiros SQL         | Ligações e operações SQL                | psycopg2, SQLAlchemy              |
+| `src/ingestion/source_db.py`                | Inicialização da origem e aplicação dos snapshots CDC                    | CSV de origem e snapshots    | Tabelas da origem                       | `sql/source/00_create_source.sql` |
+| `src/ingestion/extract_load_staging.py`     | Extração completa e carregamento da Staging                              | Base de dados de origem      | Tabelas `stg.*`                         | pandas                            |
+| `src/transformations/validate_staging.py`   | Validação técnica dos dados                                              | Tabelas `stg.*`              | Resultados das validações               | —                                 |
+| `src/transformations/profile_staging.py`    | Análise estatística e perfil dos dados                                   | Tabelas `stg.*`              | `docs/data_profile/staging_profile.md`  | —                                 |
+| `src/pipeline.py`                           | Orquestração do processo ETL e registo das execuções                     | Origem e configuração        | Staging, Data Warehouse e `etl.run_log` | Componentes anteriores e SQL      |
+| `sql/source/00_create_source.sql`           | Criação das tabelas da origem e utilizador de leitura                    | —                            | Estrutura da origem                     | PostgreSQL                        |
+| `sql/staging/00_create_stg.sql`             | Criação das tabelas de Staging                                           | —                            | Estrutura `stg`                         | PostgreSQL                        |
+| `sql/etl/00_create_etl_log.sql`             | Criação do registo de execuções                                          | —                            | `etl.run_log`                           | PostgreSQL                        |
+| `sql/gold/10_*.sql`, `11_*.sql`, `12_*.sql` | Criação das dimensões partilhadas                                        | —                            | Estrutura das dimensões                 | PostgreSQL                        |
+| `sql/gold/20_*.sql`, `21_*.sql`, `22_*.sql` | Carregamento e merge das dimensões partilhadas                           | Staging e data de referência | Dimensões no schema `gold`              | PostgreSQL                        |
+
+### 10.1 Tratamento de erros
+
+O pipeline inclui mecanismos de tratamento de erros e controlo transacional:
+
+- Se ocorrer uma exceção durante uma transação, é executado rollback.
+- As validações críticas interrompem o processo antes do merge no Data Warehouse.
+- As proteções existentes nos merges das dimensões e da tabela de factos impedem carregamentos inconsistentes.
+- As execuções falhadas são registadas em `etl.run_log`, incluindo a mensagem de erro.
+- O processo termina com código de saída 1 quando ocorre uma falha.
 
 ---
 
 ## 11. Limitações conhecidas
 
-- **Data das alterações SCD2**: a origem não tem a data em que o cliente mudou. Usa-se a data da execução, por isso o grão do histórico é o dia.
-- **Escala**: a extração completa passa por memória (pandas). Serve para os volumes do projeto, mas não para milhões de linhas por dia: aí seria preciso extração incremental ou CDC por log.
-- **Primeira versão desde 1900-01-01**: um cliente novo fica com a versão 1 válida "desde sempre", para cobrir os movimentos anteriores à primeira carga.
-- **Docker**: o Dockerfile e a proposta de docker-compose ainda não foram testados com Docker.
-- **Dados de origem**: há distritos inválidos e clientes registados com menos de 18 anos (secção 4). Ficam assinalados pelas validações e são corrigidos no gerador.
-- **Snapshot CDC atual** (`customers_snapshot_2.csv`): apaga clientes que ainda têm contas, o que a origem recusa por integridade referencial. Também só altera clientes, por isso não mostra inserções e remoções de factos. O cenário de `tests/test_cdc_scenario.py` serve de modelo para o corrigir.
+Apesar de cumprir os objetivos definidos para o projeto, existem algumas limitações que devem ser consideradas.
+
+- **Data efetiva das alterações SCD Tipo 2:** a origem não regista a data em que os atributos dos clientes foram efetivamente alterados. O pipeline utiliza a data de referência da execução, pelo que o histórico tem granularidade diária.
+- **Extração completa:** a extração utiliza pandas e carrega os dados em memória. É adequada aos volumes do projeto, mas poderá exigir uma estratégia incremental para volumes significativamente superiores.
+- **Primeira versão dos clientes:** a primeira versão é criada com `valid_from = 1900-01-01`, permitindo associar movimentos anteriores à primeira carga.
+- **CDC baseado em snapshots:** as alterações são simuladas através da comparação de snapshots, não existindo captura contínua de alterações em tempo real.
+- **Dados sintéticos:** os dados são gerados artificialmente e podem conter problemas de qualidade identificados pelas validações.
+- **Escalabilidade:** a solução foi desenvolvida para os volumes e objetivos académicos do projeto. Num ambiente bancário real seriam necessários mecanismos adicionais de monitorização, segurança, escalabilidade e gestão de alterações.
+
+---
+
+## 12. Conclusão
+
+A implementação da camada Staging e do pipeline ETL permite integrar os dados operacionais do banco num Data Warehouse dimensional, mantendo a separação entre a origem, a preparação dos dados e a camada analítica.
+
+A utilização de extração completa, validações técnicas, transações, mecanismos de merge e controlo de idempotência assegura um processo de carregamento consistente e reproduzível.
+
+A implementação de SCD Tipo 2 na dimensão de clientes permite preservar o histórico dos atributos relevantes para a análise, possibilitando comparar a classificação dos clientes no momento dos movimentos com a sua classificação atual.
+
+A integração com Docker Compose permite executar os componentes sem exigir uma instalação local de Python e respetivas dependências, facilitando a reprodução e demonstração do projeto.

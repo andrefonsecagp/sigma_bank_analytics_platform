@@ -19,7 +19,7 @@ O Sigma Bank tem os movimentos dos clientes no sistema operacional, mas não con
 | **P2** | Que segmentos de risco têm maior volume de depósitos e transferências? | Perceber de onde vem o volume e se o risco está concentrado |
 | **P3** | Como evolui esse volume ao longo do tempo? | Acompanhar o crescimento e detetar quebras |
 
-O segmento de risco e o distrito de um cliente mudam com o tempo. Por isso cada pergunta pode ler-se de duas formas, graças ao SCD Tipo 2: **"como era"** (o segmento na data do movimento) e **"como é agora"** (o segmento atual).
+O segmento de risco e o distrito de um cliente mudam com o tempo. Por isso cada pergunta pode ler-se de duas formas, graças ao SCD Tipo 2: **"como era"** (o segmento/distrito na data do movimento) e **"como é agora"** (o segmento/distrito atual).
 
 ---
 
@@ -46,7 +46,7 @@ Todos os KPIs saem da tabela de factos `gold.fact_bank_transaction` (grão: um m
 2. Os clientes contam-se pelo `customer_id` (business key), não pelo `customer_sk`. Um cliente com duas versões SCD2 é um só cliente.
 3. A tabela de factos não tem medidas semi-aditivas. O saldo seria uma, mas está fora do âmbito deste star schema.
 
-O teste `tests/test_kpis.py` verifica estas regras: a soma das partes é o total, os rácios correspondem às componentes, a leitura "como é agora" não cria nem perde volume, e os clientes ativos não são aditivos (a soma por faixa etária, 4 527, é maior do que o total, 4 364).
+O teste `tests/test_kpis.py` verifica a consistência das agregações, dos rácios, da leitura "como é agora" e da não aditividade dos clientes ativos, sem depender de valores fixos de uma execução anterior.
 
 ---
 
@@ -71,40 +71,36 @@ As views não guardam dados. Cada consulta recalcula os KPIs a partir dos factos
 
 ## 4. Resultados e interpretação
 
-Números da execução de teste de 10/12/2026 (99 946 movimentos de 2022-01-03 a 2026-12-10). As tabelas completas e os gráficos estão em [`resultados_kpis.md`](resultados_kpis.md).
+Resultados da execução gerada em **14/12/2026 às 11:32**, com 100 000 movimentos entre 25/02/2022 e 12/12/2026. Os valores completos e os gráficos estão em [`resultados_kpis.md`](resultados_kpis.md). Os números abaixo correspondem a essa execução e podem mudar após nova carga de dados.
 
-> **Atenção:** os dados de origem ainda vão ser corrigidos (distritos inválidos, seed nos geradores). Depois disso, corram `python -m src.analytics.kpis` e confirmem os números citados abaixo.
+**Visão geral.** O banco registou 403,1 M€ em movimentos (338,7 M€ em depósitos e transferências), distribuídos por 100 000 movimentos e 4 296 clientes ativos. A carteira atual tem 4 992 clientes, pelo que a taxa de clientes ativos é 86,1%. O valor médio é 4 031,45 € por movimento.
 
-**Visão geral.** O banco movimentou 402,0 M€ em 99 946 movimentos de 4 364 clientes ativos. Isto corresponde a 87,3% da carteira de 5 000 clientes, ou seja, 13% dos clientes nunca movimentaram a conta. O valor médio é de 4 022 € por movimento.
+**P1: idade.** As três faixas etárias apresentam utilização relativamente semelhante: entre 21,3 e 23,1 movimentos por cliente ativo e entre 84 899 € e 93 486 € de volume por cliente. Os clientes com 50 ou mais anos representam 61,5% do volume. *Implicação:* a idade, por si só, não evidencia diferenças expressivas na frequência de utilização. *Limitação:* o gerador de dados não cria um padrão específico por idade, pelo que este resultado reflete os dados simulados e não o comportamento real de clientes.
 
-**P1: idade.** As três faixas etárias usam as contas de forma muito parecida: 21 a 23 movimentos e 85 a 91 mil € por cliente ativo. Os clientes com 50 ou mais anos pesam 62% do volume, mas porque são mais (2 722 de 4 364 clientes ativos), não porque usem mais a conta. *Implicação:* a idade, por si só, não separa clientes mais ou menos ativos, e uma campanha por idade não teria base nestes dados. *Limitação:* o gerador de dados não cria nenhum padrão por idade, por isso este resultado reflete os dados simulados e não o comportamento real de clientes.
+**P1: distrito.** Os resultados atuais apresentam nomes de distritos separados e legíveis. A análise pode ser consultada na tabela de distrito em [`resultados_kpis.md`](resultados_kpis.md), mas continua limitada pelo carácter sintético dos dados.
 
-**P1: distrito.** A análise por distrito está afetada por valores inválidos nos dados de origem ("BejaPorto", "BragançaCoimbra"). Só é interpretável depois de o gerador ser corrigido.
+**P2: segmento de risco.** O segmento **Baixo** concentra 80,5% do volume de depósitos e transferências. O volume por cliente ativo é 103 640 € no Baixo, 48 213 € no Médio e 13 542 € no Alto. O valor médio por movimento é 5 247 € (Baixo), 2 551 € (Médio) e 755 € (Alto). O peso das transferências no volume do segmento é 29,4% no Baixo, 50,2% no Médio e 75,7% no Alto.
 
-**P2: segmento de risco.** É a pergunta com resultados mais claros:
-- O segmento **Baixo** concentra 80,6% do volume de depósitos e transferências. Cada cliente movimenta 103 mil €, 7,8 vezes mais do que um cliente de risco Alto (13 mil €).
-- O valor médio por movimento cai com o risco: 5 254 € (Baixo), 2 550 € (Médio), 750 € (Alto).
-- O mix muda: no Baixo 60% do volume são depósitos; no **Alto 60% são transferências** e só 20% depósitos (contando todos os tipos de movimento; só entre depósitos e transferências, as transferências são 75% do volume do segmento Alto).
+*Implicação:* nos dados simulados, o volume está concentrado no segmento de risco Baixo, enquanto o peso relativo das transferências aumenta nos segmentos de risco mais elevado. Este padrão pode justificar análise adicional, mas não permite concluir, por si só, que existam saídas líquidas de dinheiro ou fraude: a origem não identifica o sentido das transferências nem a conta de destino.
 
-*Implicação:* o volume do banco depende de um segmento de baixo risco, o que é saudável. Os clientes de risco Alto movimentam pouco e sobretudo para fora (transferências), um padrão a vigiar em termos de risco de liquidez e de fraude.
+**P3: evolução no tempo.** O volume anual de depósitos e transferências passa de cerca de 0,53 M€ em 2022 para 259,65 M€ em 2026. A variação anual foi 838,5% em 2023, 287,4% em 2024, 182,5% em 2025 e 378,0% em 2026. *Limitação:* este crescimento é influenciado pela forma como os dados foram gerados. As datas são sorteadas entre a abertura da conta e a data atual, pelo que não deve ser interpretado como crescimento real do negócio.
 
-**P3: evolução no tempo.** O volume de depósitos e transferências cresce todos os anos: de 0,7 M€ em 2022 para 257,8 M€ em 2026, com aumentos de 217% a 648% ao ano. Dezembro de 2026 está incompleto e o gráfico marca-o como tal. *Limitação:* este crescimento é sobretudo um efeito da forma como os dados foram gerados. As datas são sorteadas entre a abertura da conta e hoje, e as contas recentes acumulam movimentos nos últimos meses. Não deve ser lido como crescimento real do negócio.
+**SCD Tipo 2: como era vs como é agora.** Na execução atual, a reclassificação do volume de depósitos e transferências apresenta as seguintes diferenças entre o segmento histórico e o segmento atual: Baixo −1 283 466 €, Médio −60 243 € e Alto +1 343 709 €. As diferenças entre segmentos anulam-se, mantendo o volume total. Isto demonstra que as duas leituras respondem a perguntas diferentes: o segmento válido na data do movimento ("como era") e o segmento atual do cliente ("como é agora").
 
-**SCD Tipo 2: como era vs como é agora.** No cenário de teste, três clientes passaram de risco Baixo para Alto. Os 192 592 € dos movimentos antigos deles contam em Baixo "como era" e em Alto "como é agora". O total não muda. *Implicação:* um relatório que use só o segmento atual subestimaria o risco que o banco já assumiu no passado com clientes que hoje são de baixo risco, e o contrário. As duas leituras respondem a perguntas diferentes, e o data warehouse permite ambas.
-
-**Até onde a solução responde ao problema.** O modelo responde às três perguntas com números consistentes e verificáveis, e mostra a diferença entre "como era" e "como é agora". As conclusões sobre idade e tempo estão limitadas pelos dados simulados. As conclusões sobre o segmento de risco são as mais sólidas. Possíveis evoluções: um gerador com padrões por idade e sazonalidade, uma tabela de factos de saldos diários (snapshot periódico) e alertas sobre o peso das transferências nos clientes de risco Alto.
+**Até onde a solução responde ao problema.** O modelo responde às três perguntas com números consistentes e verificáveis, e mostra a diferença entre "como era" e "como é agora". As conclusões sobre idade e tempo estão limitadas pelos dados simulados. Os resultados por segmento de risco são os mais diferenciadores nesta execução. Possíveis evoluções: um gerador com padrões por idade e sazonalidade, uma tabela de factos de saldos diários (snapshot periódico) e análise adicional dos tipos de movimento.
 
 ---
 
 ## 5. Como executar
 
+A execução recomendada usa Docker Compose, sem exigir Python instalado localmente:
+
 ```bash
-python -m src.pipeline --as-of 2026-12-10   # carregar o data warehouse
-python -m src.analytics.kpis                # views, gráficos e resultados
-python -m tests.test_kpis                   # verificar a consistência dos KPIs
+# Gerar/atualizar os KPIs, gráficos e resultados
+docker compose --profile tools run --rm tools python -m src.analytics.kpis
 ```
 
-Os gráficos ficam em `docs/figures/`:
+O pipeline ETL deve ter sido executado antes da geração dos KPIs. Os gráficos ficam em `docs/figures/` e os resultados em `docs/analytics/resultados_kpis.md`.
 
 | Ficheiro | Mostra |
 |---|---|
@@ -123,4 +119,4 @@ Os gráficos ficam em `docs/figures/`:
 | `src/analytics/kpis.py` | Cria as views, lê os KPIs, desenha os gráficos e escreve os resultados | views `analytics.*` | `docs/figures/*.png`, `docs/analytics/resultados_kpis.md` | pandas, matplotlib, `src/config.py`, `src/db.py` |
 | `tests/test_kpis.py` | Consistência dos KPIs (aditividade, totais, SCD2) | views `analytics.*`, `gold.*` | relatório OK/FALHA | — |
 
-**Erros e limitações conhecidas:** as views assumem que o pipeline já correu (sem dados, os gráficos ficam vazios e o teste falha na primeira verificação). As faixas etárias são fixas no SQL (30 e 50 anos). O último mês é marcado como incompleto, mas a sua variação mensal continua calculada na view: não deve ser usada.
+**Erros e limitações conhecidas:** as views assumem que o pipeline já correu (sem dados, os gráficos ficam vazios e o teste falha na primeira verificação). As faixas etárias são fixas no SQL (30 e 50 anos). O último mês é marcado como incompleto, mas a sua variação mensal continua calculada na view: não deve ser usada para comparação.
