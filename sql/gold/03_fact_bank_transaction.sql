@@ -1,11 +1,10 @@
 -- =====================================================================
--- Fact_Bank_Transaction (Elemento 4)
+-- Fact_Bank_Transaction (Liliana Vieira)
 -- Grão: uma linha por movimento numa conta (um transaction_id).
 -- Tipo: tabela de factos transacional.
 --
--- Depende das dimensões partilhadas do Elemento 3, que têm de existir
--- antes: gold.dim_customer, gold.dim_time, gold.dim_agency.
--- Os nomes dessas tabelas e chaves são provisórios: confirmar com o Elemento 3.
+-- Depende das dimensões partilhadas (André Figueira), que têm de existir antes:
+-- gold.dim_customer, gold.dim_time, gold.dim_agency (ficheiros 10 a 12).
 -- =====================================================================
 
 CREATE SCHEMA IF NOT EXISTS gold;

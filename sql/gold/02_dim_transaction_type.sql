@@ -1,5 +1,5 @@
 -- =====================================================================
--- Dim_Transaction_Type (Elemento 4)
+-- Dim_Transaction_Type (Liliana Vieira)
 -- Uma linha por tipo de movimento: Depósito, Levantamento, Transferência.
 -- Permite filtrar depósitos e transferências (P2 e P3).
 -- Origem: valores distintos de transactions.transaction_type (staging).

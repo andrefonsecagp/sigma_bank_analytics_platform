@@ -1,12 +1,12 @@
 -- =====================================================================
--- Carregamento da Dim_Account por merge (Elemento 4). SCD Tipo 1.
+-- Carregamento da Dim_Account por merge (Liliana Vieira). SCD Tipo 1.
 --   conta nova              -> inserir
 --   conta com valores novos -> substituir os valores (sem histórico)
 --   conta igual             -> nada (repetir a execução não escreve nada)
 --   conta que desaparece    -> mantém-se na dimensão (os factos antigos
 --                              continuam a precisar dela)
 --
--- Origem: stg.stg_accounts (staging do Elemento 2; nome provisório).
+-- Origem: stg.stg_accounts.
 -- =====================================================================
 
 INSERT INTO gold.dim_account (account_id, account_type, opening_date)

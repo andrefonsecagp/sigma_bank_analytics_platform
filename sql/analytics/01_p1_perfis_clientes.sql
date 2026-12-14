@@ -14,8 +14,6 @@
 --   volume_por_cliente  volume / clientes_ativos                  não aditiva
 -- Os clientes contam-se pelo customer_id (não pela customer_sk), para
 -- não contar duas vezes um cliente com duas versões.
---
--- Provisório (Elemento 3): dim_time.full_date.
 -- =====================================================================
 
 WITH mov AS (

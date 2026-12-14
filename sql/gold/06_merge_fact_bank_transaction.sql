@@ -1,5 +1,5 @@
 -- =====================================================================
--- Merge da Fact_Bank_Transaction (Elemento 4).
+-- Merge da Fact_Bank_Transaction (Liliana Vieira).
 -- Compara a staging com o data warehouse pelo transaction_id:
 --   movimento novo              -> inserir
 --   movimento com valores novos -> atualizar
@@ -7,13 +7,11 @@
 --   movimento que desapareceu   -> apagar o facto; as dimensões mantêm-se
 --
 -- Corre depois de:
---   04_load_dim_account.sql, 05_load_dim_transaction_type.sql (Elemento 4)
---   carregamento de dim_customer, dim_time, dim_agency (Elemento 3)
+--   04_load_dim_account.sql, 05_load_dim_transaction_type.sql
+--   20_load_dim_time.sql, 21_load_dim_agency.sql, 22_merge_dim_customer.sql
 --
--- Provisório, a confirmar:
---   Elemento 2: nomes stg.stg_transactions e stg.stg_accounts
---   Elemento 3: dim_time.full_date; dim_customer.valid_from/valid_to
---               (valid_to incluído no intervalo); dim_agency.agency_id
+-- Origem: stg.stg_transactions e stg.stg_accounts.
+-- Em dim_customer, valid_from e valid_to estão incluídos no intervalo.
 -- =====================================================================
 
 BEGIN;

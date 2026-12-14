@@ -1,8 +1,8 @@
 -- =====================================================================
--- Dim_Account (Elemento 4)
+-- Dim_Account (Liliana Vieira)
 -- Uma linha por conta. Atributos SCD Tipo 1: uma alteração na origem
 -- substitui o valor, sem guardar histórico.
--- Origem: staging de accounts (Elemento 2).
+-- Origem: stg.stg_accounts.
 --
 -- O data warehouse é persistente: a tabela só é criada se ainda não
 -- existir, nunca é apagada e recriada.

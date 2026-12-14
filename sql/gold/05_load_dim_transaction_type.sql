@@ -1,9 +1,9 @@
 -- =====================================================================
--- Carregamento da Dim_Transaction_Type (Elemento 4).
+-- Carregamento da Dim_Transaction_Type (Liliana Vieira).
 -- Insere só os tipos de movimento que ainda não existem.
 -- Repetir a execução não escreve nada.
 --
--- Origem: stg.stg_transactions (staging do Elemento 2; nome provisório).
+-- Origem: stg.stg_transactions.
 -- =====================================================================
 
 INSERT INTO gold.dim_transaction_type (transaction_type)

@@ -6,8 +6,6 @@
 --   volume              SUM(amount)                               aditiva (também no tempo)
 --   movimentos          COUNT(*)                                  aditiva
 --   variacao_pct        (volume - volume anterior) / anterior     não aditiva
---
--- Provisório (Elemento 3): dim_time.year e dim_time.month.
 -- =====================================================================
 
 -- Por mês e tipo de movimento

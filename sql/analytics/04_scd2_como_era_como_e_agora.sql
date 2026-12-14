@@ -10,10 +10,8 @@
 -- Os totais das duas leituras são iguais; só muda a distribuição pelos
 -- segmentos. A diferença vem dos clientes que mudaram de segmento.
 -- Exceção: um cliente sem versão atual (por exemplo, removido da origem,
--- conforme a regra do Elemento 3) não entra em "como é agora", e aí o
+-- ver 22_merge_dim_customer.sql) não entra em "como é agora", e aí o
 -- total de "como é agora" fica menor.
---
--- Provisório (Elemento 3): dim_customer.current_flag.
 -- =====================================================================
 
 -- 1. Comparação lado a lado
