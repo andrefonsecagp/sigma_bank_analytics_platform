@@ -207,11 +207,11 @@ C000205,Érica Pacheco,1951-05-08,Faro,Médio,2026-11-22
 C000206,Beatriz Matos,1996-10-14,Aveiro,Alto,2022-12-22
 C000207,Francisca Oliveira,1970-01-08,Faro,Alto,2023-10-01
 C000208,Isabela Pinto,1927-11-12,Viseu,Baixo,2024-08-05
-C000209,Constança Loureiro,1973-05-02,Viana do Castelo,Médio,2024-05-13
+C000209,Constança Loureiro,1973-05-02,Lisboa,Alto,2024-05-13
 C000210,Larissa Rodrigues,1997-08-04,Santarém,Baixo,2026-01-13
 C000211,Raquel Monteiro,1982-06-24,Aveiro,Baixo,2024-06-13
 C000212,Miriam Costa,1937-06-11,Viana do Castelo,Médio,2022-05-02
-C000213,Gustavo Nascimento-Oliveira,1981-06-05,Braga,Médio,2023-02-04
+C000213,Gustavo Nascimento-Oliveira,1981-06-05,Lisboa,Alto,2023-02-04
 C000214,Núria da Rodrigues,1968-11-24,Leiria,Alto,2025-05-14
 C000215,Ivo Cunha,1990-03-03,Porto,Baixo,2023-10-20
 C000216,Ângela Soares,1940-12-25,Porto,Médio,2023-03-31
@@ -344,7 +344,7 @@ C000342,Nuno Neto,1972-08-13,Viana do Castelo,Baixo,2024-03-07
 C000343,Vítor Cunha,1995-12-24,Évora,Médio,2026-09-14
 C000344,Guilherme Lopes-Baptista,1937-01-20,Castelo Branco,Médio,2024-09-04
 C000345,Alícia Ferreira,1958-08-20,Viana do Castelo,Médio,2026-02-16
-C000346,Diogo Coelho-Faria,1933-03-26,Évora,Baixo,2023-04-09
+C000346,Diogo Coelho-Faria,1933-03-26,Lisboa,Alto,2023-04-09
 C000347,Sandro Moreira,2004-05-24,Viana do Castelo,Baixo,2024-08-24
 C000348,Lúcia Andrade,1993-05-01,Faro,Alto,2022-02-15
 C000349,Edgar Maia,1986-03-27,Leiria,Baixo,2026-09-02
@@ -443,7 +443,7 @@ C000441,Mário Fonseca,1967-08-25,Bragança,Baixo,2025-03-26
 C000442,Débora Vieira,1956-02-25,Viana do Castelo,Médio,2025-08-05
 C000443,Jorge Pinto,1933-08-25,Viseu,Baixo,2026-11-07
 C000444,Kelly Rodrigues,1973-07-02,Aveiro,Médio,2024-05-13
-C000445,Beatriz Marques-Neto,1958-07-03,Castelo Branco,Baixo,2023-04-04
+C000445,Beatriz Marques-Neto,1958-07-03,Lisboa,Alto,2023-04-04
 C000446,Bernardo Gaspar,1948-12-03,Évora,Médio,2024-11-03
 C000447,Jéssica da Batista,1981-11-12,Braga,Alto,2025-07-17
 C000448,Eduarda Sousa,1987-11-15,Beja,Baixo,2022-08-29
@@ -667,7 +667,7 @@ C000665,Francisco Loureiro,2006-07-08,Portalegre,Baixo,2025-06-15
 C000666,Martim Pinto,1970-10-17,Castelo Branco,Médio,2024-01-11
 C000667,Joaquim Amorim,1982-11-21,Aveiro,Baixo,2022-04-26
 C000668,Frederico Domingues,1949-07-09,Bragança,Baixo,2024-06-14
-C000669,Daniela-Nicole Leal,1971-10-07,Lisboa,Alto,2026-08-14
+C000669,Daniela-Nicole Leal,1971-10-07,Viseu,Baixo,2026-08-14
 C000670,Enzo Oliveira,1934-06-05,Castelo Branco,Baixo,2025-08-25
 C000671,Madalena Assunção-Ferreira,1952-04-27,Évora,Baixo,2025-03-16
 C000672,Valentim Moura,1974-09-30,Leiria,Baixo,2023-07-23
@@ -716,7 +716,7 @@ C000714,Kelly Guerreiro,1952-12-03,Aveiro,Baixo,2026-06-27
 C000715,Sandro Matos,1983-10-15,Guarda,Baixo,2023-06-29
 C000716,Henrique de Barros,1963-02-19,Santarém,Médio,2024-03-26
 C000717,Lia de Simões,2005-04-01,Vila Real,Baixo,2025-10-14
-C000718,Emma-Bruna Correia,1935-09-08,Leiria,Baixo,2026-03-17
+C000718,Emma-Bruna Correia,1935-09-08,Lisboa,Alto,2026-03-17
 C000719,Adriana Miranda,1947-11-13,Aveiro,Baixo,2025-04-11
 C000720,Yasmin Pereira,2005-11-04,Faro,Médio,2025-01-06
 C000721,Violeta Correia,1971-11-04,Vila Real,Baixo,2023-12-20
@@ -725,7 +725,7 @@ C000723,Vasco Valente,1969-06-25,Viana do Castelo,Baixo,2024-05-19
 C000724,Nelson Ramos,1930-08-22,Setúbal,Baixo,2026-07-08
 C000725,Victória Faria,1993-07-14,Beja,Baixo,2022-02-01
 C000726,Maria Cardoso,1950-03-10,Évora,Médio,2025-05-12
-C000727,Ismael Amorim,1938-04-05,Viseu,Baixo,2023-12-07
+C000727,Ismael Amorim,1938-04-05,Lisboa,Alto,2023-12-07
 C000728,Micael Vaz,1948-01-10,Beja,Baixo,2024-03-12
 C000729,Nair-Íris Tavares,1982-11-04,Coimbra,Baixo,2024-11-27
 C000730,José do Lima,2001-09-10,Leiria,Médio,2025-01-19
@@ -872,7 +872,7 @@ C000870,Benedita da Oliveira,1990-10-19,Santarém,Baixo,2026-08-01
 C000871,Rafael Domingues,1962-09-25,Castelo Branco,Médio,2023-08-29
 C000872,Marco Santos,1946-07-22,Castelo Branco,Baixo,2022-11-25
 C000873,Rafael Ribeiro,1990-09-28,Aveiro,Baixo,2026-05-11
-C000874,Andreia Azevedo,1962-01-06,Portalegre,Alto,2025-03-24
+C000874,Andreia Azevedo,1962-01-06,Lisboa,Alto,2025-03-24
 C000875,Daniela Cardoso,1987-08-20,Aveiro,Baixo,2025-09-27
 C000876,Gustavo Oliveira,1965-12-03,Santarém,Baixo,2023-04-07
 C000877,Nádia Paiva,1968-09-20,Leiria,Médio,2022-03-28
@@ -899,7 +899,6 @@ C000897,Matilde Andrade,1988-04-17,Castelo Branco,Baixo,2026-07-16
 C000898,Ângelo da Borges,1927-09-26,Braga,Médio,2023-07-18
 C000899,Hugo Matias-Neto,1982-11-27,Faro,Baixo,2023-09-03
 C000900,Bernardo Matias,1978-10-31,Vila Real,Baixo,2024-03-12
-C000901,Benedita de Azevedo,1996-02-28,Porto,Alto,2024-08-05
 C000902,Daniel Mendes,1970-02-15,Santarém,Baixo,2023-01-30
 C000903,Ana Lima,2007-04-11,Viana do Castelo,Médio,2025-06-25
 C000904,Lisandro de Jesus,1930-11-15,Portalegre,Baixo,2024-07-09
@@ -967,7 +966,7 @@ C000965,Ivo Ribeiro-Tavares,1995-04-13,Guarda,Alto,2024-10-01
 C000966,Carolina Esteves,1974-08-16,Évora,Baixo,2024-09-18
 C000967,Matilde Fernandes,1943-06-12,Viseu,Baixo,2026-08-31
 C000968,Carlos da Faria,1954-05-01,Viana do Castelo,Médio,2024-08-13
-C000969,Nelson Guerreiro,1983-06-11,Lisboa,Alto,2024-02-01
+C000969,Nelson Guerreiro,1983-06-11,Lisboa,Médio,2024-02-01
 C000970,Micael Paiva-Pinho,1947-05-26,Guarda,Baixo,2024-03-28
 C000971,Ricardo Nogueira,1973-12-28,Vila Real,Médio,2023-07-14
 C000972,Fernando Matos,1954-07-18,Braga,Baixo,2023-02-28
@@ -1071,7 +1070,6 @@ C001069,Bryan Nunes,1961-05-14,Castelo Branco,Baixo,2025-09-18
 C001070,Alexandre Miranda,1999-07-10,Évora,Baixo,2025-12-31
 C001071,Emília Valente,1990-06-06,Portalegre,Médio,2026-07-10
 C001072,Pedro Pinheiro,1926-08-13,Setúbal,Baixo,2022-07-12
-C001073,Gonçalo Leal,1945-03-01,Bragança,Médio,2023-03-21
 C001074,Valentina Pinheiro,1952-12-18,Santarém,Alto,2023-12-05
 C001075,António Esteves,1936-08-16,Leiria,Médio,2024-09-14
 C001076,Paulo Sousa,1945-10-13,Setúbal,Baixo,2026-05-27
@@ -1104,6 +1102,7 @@ C001102,Luís Cunha,1926-08-20,Castelo Branco,Alto,2024-03-01
 C001103,Lisandro Moura-Alves,1996-06-21,Setúbal,Baixo,2023-12-09
 C001104,Hugo Araújo,1972-01-09,Vila Real,Baixo,2023-01-20
 C001105,Rafaela Fonseca,1938-11-08,Braga,Médio,2022-06-18
+C001106,Frederico Vicente,1953-06-21,Portalegre,Baixo,2023-07-23
 C001107,Enzo Macedo,1987-05-17,Viana do Castelo,Baixo,2023-05-12
 C001108,Nicole Vicente-Matos,1988-10-18,Coimbra,Baixo,2022-11-03
 C001109,Lorena-Érica Pinto,1959-02-27,Porto,Baixo,2026-02-18
@@ -1138,7 +1137,7 @@ C001137,Ariana da Anjos,1951-01-12,Beja,Médio,2023-09-16
 C001138,Nuno Magalhães,1937-06-12,Vila Real,Baixo,2023-02-28
 C001139,Joana Reis,1973-09-08,Aveiro,Médio,2022-09-26
 C001140,Mafalda Domingues,1927-01-18,Setúbal,Baixo,2022-06-04
-C001141,Isabela Vieira,1988-07-18,Bragança,Baixo,2022-11-28
+C001141,Isabela Vieira,1988-07-18,Lisboa,Alto,2022-11-28
 C001142,Benjamim Machado-Cardoso,1999-08-15,Évora,Médio,2023-09-19
 C001143,Rodrigo Cardoso,1959-03-20,Faro,Baixo,2022-11-03
 C001144,Gil Cruz,1961-07-10,Viseu,Médio,2022-11-02
@@ -1178,7 +1177,7 @@ C001177,Letícia Branco,1931-02-11,Setúbal,Médio,2024-05-11
 C001178,Melissa-Yasmin Matias,1948-01-01,Setúbal,Baixo,2022-11-23
 C001179,William Gaspar,1952-09-25,Lisboa,Baixo,2022-04-06
 C001180,Iara Pacheco,1937-01-09,Évora,Alto,2022-10-10
-C001181,Edgar Torres,1930-05-06,Lisboa,Alto,2025-10-29
+C001181,Edgar Torres,1930-05-06,Lisboa,Baixo,2025-10-29
 C001182,Marcos Silva-Tavares,1993-05-29,Faro,Médio,2024-05-06
 C001183,Catarina Fernandes,1939-05-05,Porto,Baixo,2025-11-10
 C001184,José Rodrigues-Carneiro,1993-05-02,Coimbra,Baixo,2025-11-04
@@ -1229,7 +1228,7 @@ C001228,Daniel Pacheco,1969-01-31,Santarém,Baixo,2026-09-12
 C001229,Petra Freitas,1932-12-01,Santarém,Baixo,2024-04-05
 C001230,Luísa Gonçalves,1967-04-07,Guarda,Médio,2025-08-07
 C001231,Cláudio Neves,1992-03-04,Portalegre,Baixo,2021-12-15
-C001232,Diogo de Cruz,1931-01-07,Lisboa,Alto,2022-02-07
+C001232,Diogo de Cruz,1931-01-07,Faro,Baixo,2022-02-07
 C001233,Melissa Castro,1992-12-11,Santarém,Médio,2023-02-22
 C001234,Sebastião Simões,1932-04-13,Bragança,Baixo,2024-09-06
 C001235,Eva do Martins,1947-05-30,Beja,Médio,2022-08-08
@@ -1237,7 +1236,7 @@ C001236,Rui Pereira,1964-11-26,Aveiro,Baixo,2025-03-02
 C001237,Henrique Matos,1933-03-13,Guarda,Alto,2025-03-16
 C001238,Santiago Assunção,2006-01-17,Lisboa,Baixo,2023-07-25
 C001239,Petra Soares,1995-04-30,Braga,Baixo,2026-01-25
-C001240,Fabiana-Letícia Mota,1974-10-10,Castelo Branco,Baixo,2024-04-02
+C001240,Fabiana-Letícia Mota,1974-10-10,Lisboa,Alto,2024-04-02
 C001241,Nair Mendes,2003-12-11,Beja,Baixo,2025-08-03
 C001242,Beatriz Monteiro,1966-08-30,Faro,Médio,2022-10-18
 C001243,Ângela Neto,1949-03-28,Braga,Baixo,2021-12-17
@@ -1386,7 +1385,7 @@ C001385,Luana da Reis,1954-05-31,Leiria,Baixo,2025-09-04
 C001386,Gil Matos,1962-04-05,Beja,Alto,2026-06-04
 C001387,Petra Lourenço,1948-08-17,Viana do Castelo,Baixo,2023-04-18
 C001388,Alícia Paiva,1950-08-07,Setúbal,Médio,2025-05-04
-C001389,Kévim do Gaspar,1946-06-29,Coimbra,Baixo,2024-10-12
+C001389,Kévim do Gaspar,1946-06-29,Lisboa,Alto,2024-10-12
 C001390,Letícia Loureiro,2000-08-09,Évora,Baixo,2022-12-06
 C001391,Larissa Vaz-Esteves,1943-10-14,Castelo Branco,Baixo,2025-05-07
 C001392,Yara Ramos,1981-05-14,Viseu,Médio,2023-12-27
@@ -1554,7 +1553,7 @@ C001553,Joel Cardoso,1926-07-12,Braga,Médio,2022-09-04
 C001554,Mara Barbosa-Loureiro,1929-03-29,Coimbra,Médio,2022-07-14
 C001555,José Nogueira,1968-06-30,Coimbra,Baixo,2024-05-24
 C001556,Ângela Amorim,1969-12-30,Setúbal,Alto,2023-04-18
-C001557,Amélia Soares,2000-09-02,Lisboa,Alto,2022-09-23
+C001557,Amélia Soares,2000-09-02,Faro,Baixo,2022-09-23
 C001558,Nicole Paiva,1926-11-01,Viana do Castelo,Baixo,2022-10-28
 C001559,Maria Fernandes,1932-09-22,Santarém,Baixo,2025-12-16
 C001560,Leonardo Sá,1958-12-26,Santarém,Médio,2023-11-02
@@ -1695,7 +1694,6 @@ C001694,Leonardo Barros-Garcia,1996-11-05,Portalegre,Médio,2025-10-28
 C001695,Carlota Rodrigues,1970-11-07,Coimbra,Baixo,2024-04-19
 C001696,Enzo do Campos,1996-08-19,Guarda,Baixo,2026-08-10
 C001697,Márcio Neto,1955-02-02,Faro,Médio,2023-09-05
-C001698,Matias Melo,1976-07-20,Braga,Baixo,2022-03-22
 C001699,Débora-Íris Cardoso,1947-03-25,Aveiro,Baixo,2025-10-30
 C001700,Lia Mota,2008-10-19,Portalegre,Médio,2025-09-03
 C001701,Carlota-Diana Borges,2002-04-07,Portalegre,Baixo,2022-07-14
@@ -1858,7 +1856,6 @@ C001857,Mateus Barros-Figueiredo,1962-04-21,Viana do Castelo,Baixo,2024-07-26
 C001858,Fernando Coelho,1996-12-11,Viana do Castelo,Médio,2025-09-14
 C001859,Isabel Guerreiro-Fonseca,1992-06-08,Porto,Baixo,2022-01-23
 C001860,Sandro Baptista,1937-11-04,Lisboa,Baixo,2025-07-16
-C001861,Samuel Tavares,1981-06-22,Coimbra,Baixo,2026-01-12
 C001862,Bryan Santos,2005-01-27,Aveiro,Alto,2026-03-20
 C001863,Margarida Guerreiro,1931-03-05,Viana do Castelo,Médio,2023-07-25
 C001864,Salvador Tavares,1963-01-22,Faro,Baixo,2022-02-27
@@ -1867,7 +1864,7 @@ C001866,Lara Nascimento,2000-08-31,Portalegre,Alto,2024-06-27
 C001867,Ismael Vicente,1983-11-19,Setúbal,Médio,2025-11-15
 C001868,Letícia Vieira,2008-12-01,Leiria,Baixo,2022-05-27
 C001869,Núria Barbosa,1934-01-19,Vila Real,Baixo,2023-11-19
-C001870,Tiago Fonseca,1980-01-14,Lisboa,Alto,2023-07-15
+C001870,Tiago Fonseca,1980-01-14,Setúbal,Baixo,2023-07-15
 C001871,Renato Campos,1946-01-08,Coimbra,Baixo,2022-11-04
 C001872,Flor Alves,1935-10-30,Beja,Baixo,2026-10-13
 C001873,Sandro Neto,1932-06-30,Portalegre,Médio,2026-05-31
@@ -1998,6 +1995,7 @@ C001997,Eva Anjos-Torres,1988-12-28,Lisboa,Baixo,2022-02-12
 C001998,Flor Oliveira,1929-07-17,Castelo Branco,Baixo,2022-05-19
 C001999,Fernando Antunes,1990-06-21,Guarda,Médio,2026-05-05
 C002000,Emma Marques,1965-01-27,Faro,Baixo,2023-04-04
+C002001,Francisco Mendes,1999-05-01,Portalegre,Baixo,2026-07-01
 C002002,Joana Vicente,1937-08-17,Beja,Baixo,2025-01-12
 C002003,Márcio Lopes,1934-04-30,Vila Real,Médio,2023-02-15
 C002004,Isabel Loureiro-Pacheco,1961-03-09,Lisboa,Médio,2025-11-17
@@ -2070,7 +2068,6 @@ C002070,Nelson de Mendes,2005-10-15,Vila Real,Médio,2025-06-13
 C002071,Lorena Marques,1951-03-21,Castelo Branco,Alto,2025-09-27
 C002072,Kelly Gonçalves,1961-09-28,Braga,Baixo,2024-07-26
 C002073,Artur Costa,1954-10-16,Setúbal,Baixo,2023-09-15
-C002074,Alice Antunes-Teixeira,1953-10-13,Guarda,Baixo,2023-09-18
 C002075,Naiara-Erika Garcia,1942-04-02,Viana do Castelo,Baixo,2024-09-30
 C002076,Francisco Brito,1956-11-13,Santarém,Baixo,2022-06-25
 C002077,Íris Matos,1966-08-24,Porto,Baixo,2024-01-31
@@ -2206,7 +2203,7 @@ C002206,Tomé do Jesus,1993-07-26,Viana do Castelo,Alto,2022-05-19
 C002207,Joana da Barbosa,1942-04-01,Évora,Alto,2025-10-01
 C002208,Sandro Lopes,1940-02-19,Viana do Castelo,Baixo,2024-11-29
 C002209,Marta Faria,1972-04-04,Aveiro,Baixo,2026-07-11
-C002210,Íris Costa,1993-08-24,Leiria,Baixo,2026-11-15
+C002210,Íris Costa,1993-08-24,Lisboa,Alto,2026-11-15
 C002211,Iara Barbosa,1970-12-21,Leiria,Médio,2025-05-13
 C002212,Alexandra Freitas,1965-04-25,Bragança,Baixo,2026-10-03
 C002213,Jorge Azevedo,1989-04-03,Castelo Branco,Baixo,2023-10-22
@@ -2252,7 +2249,7 @@ C002252,Lorena Neto,1978-12-02,Coimbra,Baixo,2024-10-20
 C002253,Enzo do Lima,1941-03-16,Braga,Médio,2026-02-27
 C002254,Gil Amorim,2008-12-01,Vila Real,Baixo,2025-04-17
 C002255,Teresa-Laura Jesus,1929-07-11,Santarém,Baixo,2022-11-03
-C002256,Luciana Cunha,1951-02-15,Santarém,Baixo,2025-09-08
+C002256,Luciana Cunha,1951-02-15,Lisboa,Alto,2025-09-08
 C002257,Victória Cunha,2006-07-30,Viseu,Alto,2024-06-30
 C002258,Matias Costa,2001-07-05,Viseu,Baixo,2022-10-21
 C002259,Melissa Vieira,1965-02-15,Guarda,Baixo,2024-02-28
@@ -2302,8 +2299,8 @@ C002302,Santiago Freitas,1975-08-02,Santarém,Baixo,2024-12-29
 C002303,Jaime Barbosa,1984-06-08,Lisboa,Baixo,2026-09-28
 C002304,Hugo Teixeira,1988-12-09,Castelo Branco,Baixo,2023-12-28
 C002305,Camila Ferreira,1947-05-24,Faro,Baixo,2024-12-05
-C002306,Kyara-Alexandra Neto,1997-08-29,Braga,Baixo,2024-07-09
-C002307,Guilherme Guerreiro,1938-02-17,Faro,Baixo,2026-06-28
+C002306,Kyara-Alexandra Neto,1997-08-29,Lisboa,Alto,2024-07-09
+C002307,Guilherme Guerreiro,1938-02-17,Lisboa,Alto,2026-06-28
 C002308,Tomé Leite,1942-06-27,Beja,Baixo,2025-11-30
 C002309,Irina Rocha,1927-03-09,Bragança,Médio,2025-01-25
 C002310,Núria Nascimento,1942-02-03,Aveiro,Médio,2023-12-01
@@ -2368,7 +2365,6 @@ C002368,Denis Teixeira,1965-01-05,Leiria,Baixo,2026-01-07
 C002369,Ângelo Faria,1948-10-18,Santarém,Alto,2026-03-19
 C002370,Bruno Mota,1946-12-30,Viseu,Médio,2025-03-17
 C002371,Duarte Rocha,1942-05-27,Faro,Baixo,2025-04-10
-C002372,Lucas Nogueira,2006-02-20,Braga,Alto,2026-09-29
 C002373,Lia-Valentina Andrade,1961-03-11,Coimbra,Alto,2026-01-29
 C002374,José Matos,2005-05-24,Aveiro,Baixo,2025-05-03
 C002375,Emília Mendes,1936-12-16,Portalegre,Baixo,2026-02-17
@@ -2379,7 +2375,7 @@ C002379,Anita Abreu,1955-04-20,Portalegre,Médio,2023-06-17
 C002380,Bruno Garcia,2003-07-29,Faro,Baixo,2022-03-02
 C002381,Beatriz Reis,1991-10-30,Coimbra,Baixo,2025-04-19
 C002382,Laura Valente,1932-10-30,Bragança,Baixo,2024-05-28
-C002383,Manuel Baptista,1973-10-19,Faro,Baixo,2022-08-01
+C002383,Manuel Baptista,1973-10-19,Lisboa,Alto,2022-08-01
 C002384,César Correia,1989-02-03,Aveiro,Baixo,2023-04-17
 C002385,Alice Gomes,1953-11-26,Bragança,Baixo,2023-11-02
 C002386,Diego de Santos,1968-02-20,Aveiro,Baixo,2024-12-05
@@ -2527,7 +2523,7 @@ C002527,Isabel Lima,1934-10-01,Leiria,Baixo,2023-07-12
 C002528,Ariana Marques,2001-08-14,Braga,Baixo,2024-08-27
 C002529,Sofia do Soares,1968-12-25,Vila Real,Médio,2023-07-29
 C002530,Kévim Valente,1957-08-01,Braga,Baixo,2023-02-10
-C002531,Carminho Rodrigues,1971-01-27,Lisboa,Alto,2022-05-31
+C002531,Carminho Rodrigues,1971-01-27,Aveiro,Baixo,2022-05-31
 C002532,Erika Valente,1999-09-11,Bragança,Baixo,2026-02-09
 C002533,Miguel Gonçalves,1981-12-16,Santarém,Baixo,2025-01-10
 C002534,Gabriela Miranda,1949-07-23,Guarda,Baixo,2022-04-22
@@ -2694,7 +2690,6 @@ C002694,Ana Magalhães,1987-02-26,Évora,Baixo,2025-05-13
 C002695,Benedita Vicente,1986-08-15,Aveiro,Médio,2026-02-17
 C002696,Rúben Abreu,1934-07-06,Porto,Baixo,2023-11-24
 C002697,Tomás Correia-Baptista,1956-10-22,Aveiro,Baixo,2022-07-25
-C002698,Bruno Melo,1973-10-28,Braga,Baixo,2023-11-06
 C002699,Flor do Moreira,1956-05-24,Leiria,Baixo,2022-04-04
 C002700,Nair Freitas,1976-04-18,Beja,Baixo,2025-04-27
 C002701,Luna-Kelly Teixeira,1937-12-27,Portalegre,Baixo,2024-06-28
@@ -2711,7 +2706,6 @@ C002711,Miriam do Anjos,1965-04-18,Viseu,Alto,2023-10-29
 C002712,Francisca Pereira,1981-09-11,Évora,Baixo,2025-05-08
 C002713,Rafaela Abreu,1991-02-24,Lisboa,Médio,2025-10-09
 C002714,Lara Nunes-Azevedo,1992-08-16,Braga,Médio,2022-11-19
-C002715,Marta Lopes,1959-01-30,Leiria,Baixo,2026-08-01
 C002716,Catarina Domingues,1947-05-14,Setúbal,Baixo,2023-02-21
 C002717,Larissa Branco,1979-09-09,Porto,Baixo,2026-11-28
 C002718,Vitória-Constança Alves,1930-05-25,Viseu,Médio,2024-04-28
@@ -2720,6 +2714,7 @@ C002720,Ivan Machado-Pires,1997-10-23,Faro,Baixo,2025-07-29
 C002721,Luca Monteiro,1928-10-20,Viseu,Baixo,2025-02-13
 C002722,Ângela Abreu,1942-01-22,Castelo Branco,Alto,2026-03-23
 C002723,Vitória Nascimento,1929-03-26,Setúbal,Médio,2022-06-12
+C002724,Gaspar Faria,1953-07-03,Beja,Médio,2024-01-18
 C002725,Noa Brito,1986-02-03,Viseu,Médio,2026-05-17
 C002726,Valentina Miranda,1956-12-17,Santarém,Baixo,2025-11-06
 C002727,Carlota Anjos,1954-06-30,Portalegre,Baixo,2022-10-14
@@ -2812,7 +2807,7 @@ C002813,Érica Vieira-Moreira,1973-07-11,Vila Real,Médio,2023-08-31
 C002814,Kevin Matias-Ramos,1980-07-30,Beja,Médio,2026-06-04
 C002815,Joana Torres-Freitas,1963-05-02,Viseu,Alto,2024-11-25
 C002816,Alexandre Santos,2000-07-22,Viseu,Baixo,2026-05-21
-C002817,Teresa Moreira,1946-07-26,Lisboa,Alto,2022-12-28
+C002817,Teresa Moreira,1946-07-26,Porto,Baixo,2022-12-28
 C002818,Kevin Abreu,1987-08-08,Braga,Baixo,2025-04-08
 C002819,Isabel Simões,1949-08-14,Porto,Médio,2023-10-10
 C002820,Luna Pinho,1993-04-08,Viseu,Baixo,2022-02-09
@@ -3049,6 +3044,7 @@ C003050,André Azevedo,2002-11-24,Lisboa,Médio,2026-01-12
 C003051,Alice Azevedo,1952-07-12,Setúbal,Médio,2025-07-15
 C003052,Irina Azevedo,1941-12-02,Lisboa,Baixo,2023-04-19
 C003053,Vera Machado,1972-08-11,Setúbal,Alto,2024-05-31
+C003054,Tomé Anjos,1961-05-15,Vila Real,Médio,2026-08-21
 C003055,Artur Reis,2002-07-11,Setúbal,Baixo,2023-12-18
 C003056,Simão Paiva,1937-01-29,Lisboa,Baixo,2026-09-05
 C003057,William do Loureiro,1930-08-09,Leiria,Baixo,2024-09-24
@@ -3083,7 +3079,7 @@ C003085,Noa Leal,1955-06-29,Évora,Baixo,2025-08-16
 C003086,Patrícia Fonseca,1971-08-07,Lisboa,Baixo,2026-10-28
 C003087,Ana Mendes,1953-10-16,Beja,Médio,2026-05-09
 C003088,Filipa Barbosa-Macedo,1955-08-03,Portalegre,Baixo,2023-12-05
-C003089,Fábio Ferreira,1947-10-27,Lisboa,Alto,2022-10-11
+C003089,Fábio Ferreira,1947-10-27,Vila Real,Baixo,2022-10-11
 C003090,Emília da Cunha,1966-07-12,Setúbal,Baixo,2022-05-02
 C003091,Diana Sá,2002-05-23,Coimbra,Baixo,2024-01-02
 C003092,Mélanie-Valentina Maia,1991-10-08,Faro,Baixo,2022-07-12
@@ -3153,7 +3149,7 @@ C003155,Luísa Amaral,1929-04-26,Viseu,Alto,2025-05-15
 C003156,Joel da Borges,1937-12-13,Viseu,Baixo,2025-02-02
 C003157,Helena Domingues,1950-01-07,Guarda,Baixo,2025-07-04
 C003158,Caetana Garcia-Miranda,1971-02-22,Leiria,Médio,2023-03-15
-C003159,Vitória Cruz-Mota,1932-09-09,Lisboa,Alto,2024-01-20
+C003159,Vitória Cruz-Mota,1932-09-09,Coimbra,Baixo,2024-01-20
 C003160,Leonor Lima,1930-02-11,Viana do Castelo,Baixo,2024-06-29
 C003161,Hugo de Pacheco,1980-04-17,Coimbra,Baixo,2024-04-17
 C003162,Íris Baptista,1944-05-31,Vila Real,Baixo,2024-08-29
@@ -3244,7 +3240,7 @@ C003246,Patrícia da Faria,1968-11-29,Bragança,Médio,2024-04-03
 C003247,Alexandre Pinto,1983-12-28,Beja,Médio,2023-01-19
 C003248,Micael Andrade,1964-10-16,Aveiro,Alto,2026-11-01
 C003249,Alexandra Paiva,1932-07-13,Viseu,Baixo,2026-08-07
-C003250,Marta Branco,1995-04-23,Coimbra,Baixo,2022-05-15
+C003250,Marta Branco,1995-04-23,Lisboa,Alto,2022-05-15
 C003251,Emma Barros,1943-04-21,Faro,Baixo,2023-08-29
 C003252,Marcos Leal,1988-07-01,Beja,Baixo,2024-07-14
 C003253,Marta Morais,1982-02-12,Porto,Baixo,2022-11-23
@@ -3264,7 +3260,7 @@ C003266,Alexandre Domingues,1984-07-02,Vila Real,Baixo,2022-07-02
 C003267,Luana do Fernandes,1978-08-26,Faro,Baixo,2022-10-28
 C003268,Luana Azevedo,1942-07-21,Leiria,Baixo,2022-12-04
 C003269,Noa Morais,1962-09-22,Braga,Baixo,2026-05-18
-C003270,Margarida Rodrigues,1946-08-26,Lisboa,Alto,2025-06-17
+C003270,Margarida Rodrigues,1946-08-26,Lisboa,Médio,2025-06-17
 C003271,Mariana Abreu,1942-08-02,Viana do Castelo,Médio,2024-06-25
 C003272,Marcos Brito-Vieira,1931-06-28,Santarém,Baixo,2024-12-12
 C003273,Diana Moura-Almeida,1992-10-30,Aveiro,Baixo,2022-10-01
@@ -3328,6 +3324,7 @@ C003330,Iara Matos,1951-11-03,Setúbal,Médio,2024-07-24
 C003331,Rodrigo Paiva,1943-10-27,Portalegre,Baixo,2025-08-21
 C003332,Isabela Rocha,1997-05-10,Leiria,Baixo,2024-03-08
 C003333,Iara Vicente-Antunes,1994-07-23,Bragança,Baixo,2025-01-27
+C003334,Daniela Tavares,1934-10-02,Viseu,Baixo,2026-10-27
 C003335,Bryan Torres,1960-11-06,Guarda,Médio,2022-11-11
 C003336,Violeta Pereira,1995-07-24,Castelo Branco,Baixo,2023-12-27
 C003337,Rui de Abreu,1952-07-16,Viana do Castelo,Alto,2023-10-16
@@ -3335,7 +3332,7 @@ C003338,Beatriz Vicente,1990-09-28,Aveiro,Médio,2024-01-16
 C003339,Salvador de Baptista,2003-12-12,Portalegre,Baixo,2024-06-17
 C003340,Núria Simões,1935-07-09,Faro,Baixo,2025-01-14
 C003341,Benjamim Gomes,1998-10-30,Portalegre,Baixo,2024-05-21
-C003342,Jéssica Mendes,1945-07-12,Portalegre,Baixo,2026-02-19
+C003342,Jéssica Mendes,1945-07-12,Lisboa,Alto,2026-02-19
 C003343,Vicente Carvalho,1993-04-06,Évora,Baixo,2026-12-10
 C003344,Samuel Barbosa,1935-10-28,Viana do Castelo,Médio,2025-04-24
 C003345,Daniel Freitas,1958-01-08,Viseu,Baixo,2026-12-04
@@ -3419,6 +3416,7 @@ C003422,Tiago Azevedo,1969-03-20,Castelo Branco,Médio,2022-07-31
 C003423,Kelly Lopes,1949-01-14,Castelo Branco,Médio,2025-05-21
 C003424,António Barbosa-Pinho,1991-12-25,Bragança,Alto,2023-11-24
 C003425,Jéssica-Valentina Coelho,1979-09-29,Castelo Branco,Baixo,2025-02-26
+C003426,Madalena Lima,1961-05-22,Braga,Baixo,2024-05-30
 C003427,Ema Teixeira,1931-05-02,Leiria,Baixo,2022-11-09
 C003428,Bryan do Lopes,1953-10-19,Porto,Baixo,2023-07-07
 C003429,Juliana Leite,1944-12-09,Leiria,Alto,2025-12-02
@@ -3428,6 +3426,7 @@ C003432,Jaime Almeida,2003-06-29,Portalegre,Baixo,2025-07-09
 C003433,Jéssica Domingues-Matos,1961-03-11,Setúbal,Baixo,2024-05-31
 C003434,Catarina Batista,1938-06-12,Aveiro,Médio,2026-02-09
 C003435,Gil Antunes,1995-10-20,Guarda,Baixo,2022-01-24
+C003436,Kyara Costa-Rocha,1965-05-19,Aveiro,Baixo,2026-07-18
 C003437,Mariana de Amorim,1981-12-19,Évora,Baixo,2024-07-02
 C003438,Emma-Rita Morais,1951-02-16,Faro,Baixo,2024-03-01
 C003439,Anita Tavares,2004-06-01,Santarém,Baixo,2022-06-26
@@ -3490,7 +3489,7 @@ C003495,Edgar da Nascimento,1993-07-31,Bragança,Baixo,2024-01-05
 C003496,Irina Morais,1973-05-21,Castelo Branco,Baixo,2026-04-22
 C003497,Valentina de Andrade,1981-02-02,Portalegre,Baixo,2024-11-16
 C003498,Kyara Gaspar,1954-01-22,Évora,Médio,2022-09-06
-C003499,Gabriel Leite,1993-09-09,Lisboa,Alto,2023-01-14
+C003499,Gabriel Leite,1993-09-09,Porto,Baixo,2023-01-14
 C003500,Caetana Moreira,1944-04-13,Évora,Baixo,2026-01-18
 C003501,Benedita Paiva,1952-07-20,Leiria,Médio,2022-02-12
 C003502,Cláudio Jesus,1940-03-29,Setúbal,Baixo,2026-11-10
@@ -3559,6 +3558,7 @@ C003564,Benjamim da Borges,1961-09-30,Aveiro,Baixo,2026-03-12
 C003565,Margarida Gomes,1947-01-12,Santarém,Médio,2026-11-27
 C003566,Matias Silva,1959-03-06,Coimbra,Baixo,2024-02-26
 C003567,Isaac de Mota,1960-05-07,Faro,Baixo,2024-06-24
+C003568,Frederico Borges,1996-05-19,Viana do Castelo,Médio,2024-03-27
 C003569,Marta Simões,1937-08-14,Guarda,Baixo,2024-12-01
 C003570,Bruna do Alves,1978-10-24,Évora,Baixo,2025-03-17
 C003571,Ricardo Costa,1971-11-12,Vila Real,Baixo,2022-11-14
@@ -3795,7 +3795,7 @@ C003801,Tomás Barros-Lourenço,2006-10-17,Lisboa,Baixo,2022-02-10
 C003802,Naiara-Catarina Leal,1967-08-31,Vila Real,Baixo,2023-03-22
 C003803,Mariana Vieira,1993-08-20,Aveiro,Baixo,2023-04-28
 C003804,Eva Campos,1979-09-14,Faro,Baixo,2024-11-13
-C003805,Carminho Abreu,1941-07-21,Vila Real,Baixo,2025-09-23
+C003805,Carminho Abreu,1941-07-21,Lisboa,Alto,2025-09-23
 C003806,Camila-Erica Carneiro,1949-10-09,Vila Real,Baixo,2024-09-25
 C003807,Leandro Alves,2002-10-02,Faro,Médio,2023-03-26
 C003808,Camila Teixeira,1947-10-23,Faro,Baixo,2024-04-20
@@ -3905,7 +3905,7 @@ C003911,Alexandra-Iara Coelho,2002-11-14,Bragança,Baixo,2023-10-19
 C003912,Teresa Melo,1930-11-14,Aveiro,Médio,2024-03-11
 C003913,Mauro Figueiredo,2004-04-06,Braga,Baixo,2023-05-18
 C003914,Miguel Matos-Costa,1928-10-24,Braga,Alto,2024-04-29
-C003915,Núria Sá,1938-12-06,Beja,Baixo,2026-03-10
+C003915,Núria Sá,1938-12-06,Lisboa,Alto,2026-03-10
 C003916,Simão Gomes,1958-09-01,Castelo Branco,Médio,2023-01-09
 C003917,Bárbara Moreira,1934-05-05,Braga,Médio,2026-06-10
 C003918,Ivo Faria,1958-08-07,Aveiro,Baixo,2022-10-08
@@ -4037,7 +4037,7 @@ C004043,Manuel Anjos,1976-08-28,Guarda,Baixo,2024-04-06
 C004044,Guilherme Magalhães,1978-11-23,Beja,Baixo,2025-12-30
 C004045,Emanuel de Torres,1994-11-20,Faro,Baixo,2023-05-18
 C004046,Carlota Cardoso,1996-10-09,Guarda,Médio,2025-06-13
-C004047,Iara Nascimento,1948-04-06,Lisboa,Alto,2024-08-17
+C004047,Iara Nascimento,1948-04-06,Viana do Castelo,Alto,2024-08-17
 C004048,José Cardoso,2000-06-06,Santarém,Baixo,2022-10-09
 C004049,Lucas Amaral,1980-02-06,Leiria,Baixo,2022-07-03
 C004050,Sérgio Domingues,1966-12-23,Viseu,Baixo,2024-01-03
@@ -4096,7 +4096,7 @@ C004102,Duarte Amorim,1932-04-25,Leiria,Alto,2024-02-11
 C004103,Fabiana-Emília Cruz,2006-01-28,Castelo Branco,Baixo,2024-07-18
 C004104,Mauro Jesus,2002-03-27,Lisboa,Baixo,2025-02-23
 C004105,Renata Maia,2000-03-07,Portalegre,Médio,2022-11-01
-C004106,Kévim Barros,1988-04-12,Lisboa,Alto,2025-02-11
+C004106,Kévim Barros,1988-04-12,Aveiro,Alto,2025-02-11
 C004107,Camila de Gonçalves,1991-10-26,Santarém,Baixo,2025-06-27
 C004108,Gustavo Matias-Carneiro,1978-04-20,Vila Real,Baixo,2024-06-05
 C004109,Bernardo Coelho-Branco,1942-11-15,Setúbal,Médio,2024-04-24
@@ -4134,7 +4134,7 @@ C004140,Mauro Teixeira,1943-01-29,Beja,Baixo,2025-03-22
 C004141,Valentina Pinheiro,2007-12-27,Leiria,Baixo,2024-11-14
 C004142,Bruna Fernandes,1946-01-15,Setúbal,Alto,2024-10-20
 C004143,Ângelo Guerreiro,1985-06-09,Guarda,Baixo,2024-02-07
-C004144,Vera Gaspar,1960-11-26,Lisboa,Alto,2026-11-11
+C004144,Vera Gaspar,1960-11-26,Castelo Branco,Baixo,2026-11-11
 C004145,Iara-Emma Fernandes,1929-10-09,Vila Real,Baixo,2024-05-14
 C004146,Iara Maia,1998-07-21,Portalegre,Médio,2022-04-07
 C004147,Samuel Teixeira,1936-05-04,Setúbal,Médio,2023-04-04
@@ -4348,9 +4348,9 @@ C004354,Benjamim Castro,1964-01-23,Aveiro,Médio,2023-11-02
 C004355,Caetana Figueiredo,1995-03-11,Coimbra,Médio,2026-09-11
 C004356,Jéssica Freitas,1988-03-23,Beja,Baixo,2024-10-06
 C004357,Leonor Esteves,2006-08-29,Viana do Castelo,Baixo,2024-07-17
-C004358,Joaquim Esteves,1982-10-13,Beja,Baixo,2023-10-04
+C004358,Joaquim Esteves,1982-10-13,Lisboa,Alto,2023-10-04
 C004359,Rita Matos,1958-05-02,Braga,Baixo,2023-03-04
-C004360,Erika Domingues,1962-02-06,Lisboa,Alto,2022-01-01
+C004360,Erika Domingues,1962-02-06,Braga,Baixo,2022-01-01
 C004361,Vasco de Freitas,1995-07-04,Guarda,Baixo,2025-11-23
 C004362,Yasmin Pires,1974-05-30,Lisboa,Baixo,2024-01-06
 C004363,Gustavo Marques,1973-07-23,Castelo Branco,Médio,2025-03-10
@@ -4376,7 +4376,6 @@ C004382,Rodrigo Mendes,1929-05-30,Bragança,Médio,2026-05-25
 C004383,Catarina do Leite,1967-12-18,Coimbra,Médio,2022-02-02
 C004384,Iara Maia,1987-10-20,Setúbal,Baixo,2025-10-08
 C004385,Caetana Sá,1967-04-16,Braga,Médio,2025-03-31
-C004386,William Monteiro,2005-03-06,Viana do Castelo,Baixo,2022-03-11
 C004387,Érica Morais,1946-07-06,Guarda,Médio,2026-12-02
 C004388,Valentim Valente-Pinho,1998-01-29,Vila Real,Baixo,2025-09-11
 C004389,Madalena Andrade,1954-01-22,Vila Real,Baixo,2022-08-11
@@ -4581,7 +4580,7 @@ C004587,Inês-Caetana Alves,1967-04-26,Aveiro,Baixo,2023-02-17
 C004588,Margarida Mota,2004-05-02,Braga,Baixo,2024-03-20
 C004589,Kelly Assunção,1987-09-17,Viana do Castelo,Baixo,2023-07-15
 C004590,Irina Barbosa,1992-04-04,Castelo Branco,Médio,2022-12-15
-C004591,Violeta Lourenço,1956-10-03,Lisboa,Alto,2026-02-14
+C004591,Violeta Lourenço,1956-10-03,Beja,Médio,2026-02-14
 C004592,Clara Sousa,1959-07-11,Évora,Médio,2023-03-20
 C004593,Rodrigo Machado,1962-08-04,Guarda,Médio,2022-06-10
 C004594,Amélia Matos,1984-04-27,Lisboa,Alto,2023-05-01
@@ -4632,7 +4631,7 @@ C004638,Melissa Castro,1968-06-02,Guarda,Alto,2022-10-20
 C004639,Tomás Barbosa,1928-12-04,Aveiro,Baixo,2022-01-27
 C004640,Nádia Guerreiro,1969-08-16,Braga,Baixo,2026-03-21
 C004641,Yara Antunes,2001-04-24,Vila Real,Baixo,2024-06-14
-C004642,Guilherme Loureiro,1960-07-04,Lisboa,Alto,2022-11-05
+C004642,Guilherme Loureiro,1960-07-04,Viseu,Baixo,2022-11-05
 C004643,Diana Garcia,1991-09-17,Viana do Castelo,Baixo,2024-03-18
 C004644,Beatriz da Figueiredo,1970-03-24,Guarda,Médio,2024-08-31
 C004645,Júlia Gomes,1997-07-16,Évora,Baixo,2024-06-29
@@ -4669,6 +4668,7 @@ C004675,Ivan Assunção,1929-10-27,Setúbal,Alto,2024-12-01
 C004676,Martim Monteiro,1996-05-20,Faro,Médio,2024-02-08
 C004677,Joel Costa,1980-08-02,Faro,Médio,2024-01-29
 C004678,Rodrigo da Carvalho,1977-05-02,Vila Real,Baixo,2023-12-08
+C004679,Renata Fernandes,1960-01-02,Santarém,Baixo,2023-03-11
 C004680,Henrique Moreira,1997-03-26,Porto,Baixo,2026-09-24
 C004681,Guilherme Pinto,1966-04-19,Guarda,Médio,2026-06-09
 C004682,Mélanie-Bianca Nogueira,1958-08-30,Vila Real,Baixo,2022-01-26
@@ -4737,7 +4737,6 @@ C004744,Mauro Leite,1945-12-25,Évora,Baixo,2026-02-20
 C004745,Clara Moura,1930-07-31,Bragança,Médio,2026-03-28
 C004746,Henrique Nogueira,1935-10-29,Setúbal,Médio,2022-06-23
 C004747,Afonso Esteves,1994-07-09,Évora,Baixo,2025-08-03
-C004748,Noah Fernandes,1932-05-17,Beja,Médio,2023-12-18
 C004749,Salomé Cunha,1956-02-25,Évora,Médio,2022-04-05
 C004750,Noa Leal-Valente,1957-10-13,Portalegre,Médio,2024-03-16
 C004751,Benedita Nunes,1940-11-22,Vila Real,Médio,2023-07-17
@@ -4853,8 +4852,8 @@ C004860,Salomé Branco,1965-10-25,Viseu,Médio,2025-11-29
 C004861,Ângelo Torres,1975-07-25,Coimbra,Médio,2025-04-05
 C004862,Mateus Ramos,1973-09-15,Viseu,Baixo,2022-06-13
 C004863,Rui Miranda-Guerreiro,1994-06-09,Castelo Branco,Baixo,2026-12-10
-C004864,Santiago Andrade,1945-01-17,Lisboa,Alto,2025-05-01
-C004865,Kelly Garcia,1989-05-04,Lisboa,Alto,2022-11-20
+C004864,Santiago Andrade,1945-01-17,Lisboa,Médio,2025-05-01
+C004865,Kelly Garcia,1989-05-04,Viana do Castelo,Alto,2022-11-20
 C004866,Filipe Castro,1997-09-24,Lisboa,Baixo,2026-06-05
 C004867,Letícia de Gonçalves,2008-05-23,Setúbal,Médio,2023-11-25
 C004868,Fábio Anjos,1927-05-18,Bragança,Baixo,2023-10-04
@@ -4966,6 +4965,7 @@ C004973,Camila-Luísa Fonseca,1990-08-12,Setúbal,Médio,2026-01-24
 C004974,Raquel Correia,1970-01-29,Leiria,Baixo,2026-06-25
 C004975,Valentim Torres,1955-06-19,Bragança,Baixo,2023-07-10
 C004976,Francisco Monteiro,1979-10-21,Santarém,Alto,2024-09-26
+C004977,Bárbara Sá,1961-08-24,Leiria,Médio,2024-02-23
 C004978,Eduardo Pinheiro,1940-09-23,Santarém,Baixo,2022-10-03
 C004979,Filipe Martins,1947-03-26,Setúbal,Baixo,2026-07-15
 C004980,Igor Fonseca-Branco,1952-04-05,Braga,Baixo,2026-06-28

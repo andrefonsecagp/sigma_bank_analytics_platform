@@ -1,5 +1,5 @@
 # Docker Compose final - Sigma Bank Analytics Platform
-# Serviços: PostgreSQL Source, PostgreSQL Data Warehouse e ETL.
+# Serviços: PostgreSQL Source, PostgreSQL Data Warehouse, ETL e Tools.
 #
 # Executar os comandos a partir da raiz do repositório.
 #
@@ -12,8 +12,11 @@
 # 3. Executar o pipeline:
 # docker compose --profile etl run --rm etl python -m src.pipeline --as-of 2026-12-13
 #
-# Configuração testada: construção da imagem, inicialização das bases de dados,
-# carga da origem, execução do pipeline e teste de idempotência.
+# 4. Gerar snapshots CDC:
+# docker compose --profile tools run --rm tools python generators/generate_snapshots.py
+#
+# 5. Gerar KPIs e gráficos:
+# docker compose --profile tools run --rm tools python -m src.analytics.kpis
 
 services:
   source-db: # Sistema operacional de origem (Core Banking System)
@@ -63,6 +66,29 @@ services:
         condition: service_healthy
     profiles:
       - etl
+
+  tools: # Ferramentas auxiliares: snapshots CDC e KPIs
+    build:
+      context: .
+      dockerfile: docker/etl/Dockerfile
+    environment:
+      SOURCE_DB_URL: postgresql+psycopg2://etl_reader:etl_reader@source-db:5432/sigma_source
+      SOURCE_ADMIN_URL: postgresql+psycopg2://sigma:sigma@source-db:5432/sigma_source
+      DW_DB_URL: postgresql+psycopg2://sigma:sigma@dw-db:5432/sigma_dw
+      SOURCE_CSV_DIR: /app/data/source
+      SNAPSHOT_DIR: /app/data/snapshots
+    volumes:
+      - ./data/source:/app/data/source:ro
+      - ./data/snapshots:/app/data/snapshots
+      - ./docs:/app/docs
+      - ./generators:/app/generators:ro
+    depends_on:
+      source-db:
+        condition: service_healthy
+      dw-db:
+        condition: service_healthy
+    profiles:
+      - tools
 
 volumes:
   source_data:

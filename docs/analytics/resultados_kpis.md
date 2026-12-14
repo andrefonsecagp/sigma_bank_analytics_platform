@@ -1,6 +1,6 @@
 # Resultados dos KPIs
 
-Gerado por `src/analytics/kpis.py` em 2026-12-13 18:29, a partir do data warehouse (views do schema `analytics`). **Os números mudam se os dados de origem mudarem: volte a correr o script depois de cada carga.** A definição de cada KPI está em [`kpis.md`](kpis.md).
+Gerado por `src/analytics/kpis.py` em 2026-12-14 11:32, a partir do data warehouse (views do schema `analytics`). **Os números mudam se os dados de origem mudarem: volte a correr o script depois de cada carga.** A definição de cada KPI está em [`kpis.md`](kpis.md).
 
 Período dos dados: 2022-02-25 a 2026-12-12.
 
@@ -71,6 +71,6 @@ Período dos dados: 2022-02-25 a 2026-12-12.
 
 | Segmento | Como era | Como é agora | Diferença |
 |---|---:|---:|---:|
-| Baixo | 272 572 998 € | 271 553 054 € | -1 019 944 € |
-| Médio | 60 555 424 € | 60 436 463 € | -118 960 € |
-| Alto | 5 552 290 € | 6 691 195 € | 1 138 905 € |
+| Baixo | 272 572 998 € | 271 289 533 € | -1 283 466 € |
+| Médio | 60 555 424 € | 60 495 180 € | -60 243 € |
+| Alto | 5 552 290 € | 6 895 999 € | 1 343 709 € |
